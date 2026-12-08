@@ -12,9 +12,8 @@ M10 (retrospectives, RFC-0010) is built on `claude/project-thread-h15to7` as a
 draft PR, from a cloud session on 2026-12-08: the user-run `standard-retro`
 skill and Copilot prompt, the `ai/gotchas.md` starter (seeded by `init`/`adopt`,
 and in this repo), gotcha titles in the session brief, and the `AGENTS.md`
-pointer. RFC-0010 is concluded; ADR-0026 is **Proposed** until the owner
-confirms the promotion threshold (back in a later session) and the no-transcripts
-rule. The trial retro's five proposals are in RFC-0010's
+pointer. RFC-0010 is concluded and ADR-0026 is Accepted (the owner confirmed the
+promotion threshold and the no-transcripts rule on 2026-12-08). The trial retro's five proposals are in RFC-0010's
 `artifacts/trial-retro-2026-12-08.md`, none applied yet. Earlier state follows.
 
 M9 (setup wizard, ADR-0025) shipped in v1.5.0 on 2026-10-20: PR 22 merged into

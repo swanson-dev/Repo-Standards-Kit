@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-08
 deciders: Josh Swanson
 consulted: Claude (RFC-0010 trial retro)
