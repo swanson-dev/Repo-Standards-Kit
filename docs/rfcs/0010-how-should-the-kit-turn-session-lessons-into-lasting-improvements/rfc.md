@@ -1,7 +1,7 @@
 ---
-status: Open
+status: Concluded
 opened: 2026-10-15
-closed:
+closed: 2026-12-08
 owner: Josh Swanson
 time_box: 1 day (draft the skill, run one trial retro, review)
 ---
@@ -28,11 +28,11 @@ The owner proposed a retrospective feature modeled on Matt Pocock's `retro` skil
 - Test the idea against this repo's own session of 2026-10-14 and 2026-10-15.
 - Map each kind of finding onto an artifact the kit already has.
 
-On 2026-10-15 the owner chose to keep lasting lessons in `ai/gotchas.md`, with `AGENTS.md` only pointing to it (Proposed design §5). Remaining before this RFC concludes:
+On 2026-10-15 the owner chose to keep lasting lessons in `ai/gotchas.md`, with `AGENTS.md` only pointing to it (Proposed design §5). On 2026-12-08 the owner chose to build the skill, and the last three items were settled:
 
-- **Trial run.** Draft the skill and run one retro on a real session. Check that the findings cite evidence and land in the right place.
-- **Promotion threshold.** Decide how often a lesson must recur before it moves from the handoff's "Don't do" list into `ai/gotchas.md`.
-- **Past sessions.** Decide whether the retro may also read Claude Code's local transcripts, which no other host offers in the same form, or stays with inputs every host has.
+- **Trial run.** Done on the M9 and v1.5.1 session; see "Trial retro" below and `artifacts/trial-retro-2026-12-08.md`.
+- **Promotion threshold.** A lesson moves from the handoff's "Don't do" list to `ai/gotchas.md` when it comes back in a later session, which includes being copied forward into a later handoff.
+- **Past sessions.** The retro stays with inputs every host has and doesn't read stored transcripts. The trial needed none.
 
 ## Findings
 
@@ -69,6 +69,10 @@ The handoff is rewritten every session, so lasting traps survive only if each ag
 - **Shared, not personal.** The kit's retro writes only to artifacts in git, so every agent and teammate benefits. Personal lessons belong in personal memory tools, such as the `remember` plugin or Claude Code's own memory.
 - **Self-improving, not self-healing.** Fixing out-of-date docs right now is RFC-0007's job: its hooks make the agent repair docs before finishing. Changing the rules so a problem doesn't come back is this RFC's job.
 - **Retros don't edit `AGENTS.md`.** The kit owns a protected section of `AGENTS.md`, so retro edits there would collide with `standards update`. Lasting lessons go in `ai/gotchas.md` instead, and the pointer to it ships in the kit's own section.
+
+### Trial retro (2026-12-08)
+
+The draft skill reviewed the M9 and v1.5.1 session (`cad6c53^..bc1e6bc`) from git history, the handoff, and check and test results. It produced five evidence-backed proposals and left two observations alone for lack of evidence or because a test already covers them. The strongest: the same "example read as content" bug was fixed three times in two days in three copies of one regex, and the `.gitattributes` fix this RFC recorded on 2026-10-15 still hasn't landed. Every finding cited a commit, a handoff line, or the tree, and the routing table placed all of them. Full list: [`artifacts/trial-retro-2026-12-08.md`](./artifacts/trial-retro-2026-12-08.md). Nothing was applied; the proposals wait on the owner.
 
 ### Risks
 
@@ -135,11 +139,11 @@ A lesson's path: the handoff's "Don't do" list (this session), then `ai/gotchas.
 
 ## Recommendation
 
-Add a `standard-retro` skill that the user runs. It turns evidence-backed session lessons into ranked proposals, sends each to an artifact the kit already has, and changes nothing without approval. Keep lasting lessons in `ai/gotchas.md`, which `AGENTS.md` points to and the session-start summary lists by title, and retire each gotcha once a check catches it. Keep the output shared through git, prefer checks and deletions over new rules, and build it after RFC-0007 through RFC-0009 conclude. Conclude this RFC after a trial retro on a real session.
+Add a `standard-retro` skill that the user runs. It turns evidence-backed session lessons into ranked proposals, sends each to an artifact the kit already has, and changes nothing without approval. Keep lasting lessons in `ai/gotchas.md`, which `AGENTS.md` points to and the session-start summary lists by title, and retire each gotcha once a check catches it. Keep the output shared through git, prefer checks and deletions over new rules, and build it after RFC-0007 through RFC-0009 conclude. Concluded 2026-12-08 after a trial retro on a real session.
 
 ## Follow-ups
 
-- **ADR to write:** yes. ADR-0026 records the retro design; ADR-0022 to ADR-0025 are already reserved.
-- **Implementation plan changes:** on conclusion, add a "Retrospectives" milestone to `docs/05-implementation-plan.md` after the setup wizard (RFC-0009).
-- **New open questions:** none; the remaining items are tracked under Approach until this RFC concludes.
+- **ADR to write:** yes, [ADR-0026](../../decisions/0026-turn-session-lessons-into-approved-fixes-with-a-user-run-retro.md).
+- **Implementation plan changes:** added "M10 — Retrospectives" to `docs/05-implementation-plan.md`. The skill ships in the repo payload now and moves into the plugin with RFC-0008.
+- **New open questions:** none.
 - **Discovery to promote:** none
