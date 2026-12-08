@@ -69,6 +69,7 @@ SCAFFOLD_ONCE: dict[str, str] = {
     "docs/templates/ai-starters/handoff.md": "ai/handoff.md",
     "docs/templates/ai-starters/next-actions.md": "ai/next-actions.md",
     "docs/templates/ai-starters/open-questions.md": "ai/open-questions.md",
+    "docs/templates/ai-starters/gotchas.md": "ai/gotchas.md",
     "docs/templates/STANDARDS-CHECKLIST.md.template": "docs/STANDARDS-CHECKLIST.md",
     "docs/templates/repo-readme-template.md": "README.md",
     "docs/templates/changelog-template.md": "CHANGELOG.md",

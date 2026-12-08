@@ -50,6 +50,7 @@ or let `standards doctor --recommend` point out likely candidates.
 - `ai-starters/current-state.md` → `ai/current-state.md`
 - `ai-starters/next-actions.md` → `ai/next-actions.md`
 - `ai-starters/open-questions.md` → `ai/open-questions.md`
+- `ai-starters/gotchas.md` → `ai/gotchas.md`
 - `ai-starters/handoff.md` → `ai/handoff.md`
 
 ### Skill skeletons

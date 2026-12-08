@@ -8,6 +8,21 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ## [Unreleased]
 
+### Added
+- `standard-retro` skill and Copilot prompt (RFC-0010, ADR-0026). Run it after a
+  rough session: it gathers evidence from the conversation, the session's git
+  history, and check results, then proposes ranked fixes (a check, a test, a drift
+  rule, an ADR, a handoff note, or a gotcha) and applies only the ones you approve.
+  Agents never start it on their own.
+- `ai/gotchas.md` for lasting traps, numbered `G-N`, each with a "Retire when"
+  check. `init` and `adopt` seed an empty starter, and the session-start brief
+  lists every gotcha title. Existing adopters don't get the starter from
+  `standards update`; the skill creates the file on the first approved gotcha.
+  Add the `standard-retro` row to your own `## Available skills` index in
+  `AGENTS.md` to keep the skill check quiet.
+- `AGENTS.md`'s kit section points to `ai/gotchas.md` and suggests a retro after a
+  rough session.
+
 ## [1.5.1] - 2026-10-20
 
 ### Fixed

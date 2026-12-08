@@ -102,6 +102,29 @@ class SessionContextTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0)
             self.assertEqual(before, after)
 
+    def test_gotcha_titles_are_listed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(
+                root / "ai" / "gotchas.md",
+                "# Gotchas\n\n<!--\n## G-0: <Short title>\n-->\n\n"
+                "## G-1: Windows checkouts use CRLF\n\n- **Trap:** x\n\n"
+                "## G-2: Codex rejects mixed hook output\n\n- **Trap:** y\n",
+            )
+
+            result = run_context(root)
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Gotchas (open ai/gotchas.md when one matches your task):", result.stdout)
+            self.assertIn("- G-1: Windows checkouts use CRLF", result.stdout)
+            self.assertIn("- G-2: Codex rejects mixed hook output", result.stdout)
+            self.assertNotIn("G-0", result.stdout)
+
+    def test_missing_gotchas_file_is_not_a_warning(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            result = run_context(root)
+            self.assertNotIn("gotchas", result.stdout.lower())
 
 if __name__ == "__main__":
     unittest.main()
