@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-10-20
+last_updated: 2026-12-08
 last_updated_by: claude
 ---
 
@@ -52,7 +52,7 @@ last_updated_by: claude
 | Feature | Branch | Owner | Target |
 |---|---|---|---|
 | RFC-0008 distribution (pip CLI for repo content + plugin for skills and hooks) | docs/rfc-0007-automation-engine | Josh Swanson | design approved; cloud-agent and Codex checks, then ADR-0024 |
-| RFC-0010 retrospectives (`standard-retro` skill) | docs/rfc-0007-automation-engine | Josh Swanson | draft; build after RFC-0007 to RFC-0009, then ADR-0026 |
+| M10 retrospectives: `standard-retro` skill, `ai/gotchas.md`, gotcha titles in the session brief (RFC-0010 concluded, ADR-0026 Proposed) | claude/project-thread-h15to7 | Josh Swanson | draft PR; owner confirms ADR-0026 and picks which trial-retro proposals to apply |
 | ADR-0022 daily changelog grouping + managed `AGENTS.md` simplification (parked, not merged) | feat/adr-0022-daily-changelog-grouping | Josh Swanson | land via PR |
 
 ## What's blocked
