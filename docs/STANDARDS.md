@@ -137,6 +137,19 @@ Per question:
 
 Lifecycle: answered questions remain (institutional memory). Move to `ai/open-questions-archive.md` once the live file gets long (>50 entries).
 
+### `ai/gotchas.md`
+
+Lasting traps in this repo (ADR-0026). `init` and `adopt` seed an empty starter; the file is optional, so the check doesn't require it.
+
+Per gotcha, numbered `## G-N: <title>`:
+- **When:** the situation in which it bites.
+- **Trap:** what goes wrong, and why.
+- **Instead:** what to do.
+- **Retire when:** the check, test, or change that would make the entry unnecessary.
+- **Seen:** the dates it came up.
+
+Entries are added only through the `standard-retro` skill, when a lesson from the handoff's "Don't do" list comes back in a later session. Delete an entry once its "Retire when" check exists. The session-start brief lists every title. Personal preferences never go here.
+
 ### `ai/handoff.md`
 
 Most ephemeral. Designed as the *first* thing a new AI session reads.
@@ -159,6 +172,7 @@ Stale threshold: **5 days** (if older, treat as "no handoff written").
 | `next-actions.md` | Tech lead / on-deck dev | When priorities shift | 14 days |
 | `open-questions.md` | Author of the question | When opens/closes | None |
 | `handoff.md` | End of session | Every meaningful session | 5 days |
+| `gotchas.md` | `standard-retro`, with approval | When a lesson recurs or a check retires one | None |
 
 ## ADRs — MADR 3.0
 
@@ -300,7 +314,8 @@ A repo is ready for AI-assisted work when:
 
 Tools may add advisory hooks around the canonical AI context files. A session-start
 hook may read `ai/handoff.md`, `ai/current-state.md`, `ai/next-actions.md`, and
-`ai/open-questions.md` to print a context brief, but it must not block session
+`ai/open-questions.md` to print a context brief, plus the titles in `ai/gotchas.md`
+when it exists, but it must not block session
 start and must not mutate files. Compact snapshots and handoff refreshes are
 explicit command/manual actions that write `ai/handoff.md`; they are not automatic
 SessionStart behavior.

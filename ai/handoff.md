@@ -1,5 +1,5 @@
 ---
-written: 2026-10-20T16:00:00-05:00
+written: 2026-12-08T21:45:00Z
 written_by: claude (for Josh Swanson)
 for: next-session
 ---
@@ -7,6 +7,14 @@ for: next-session
 # Handoff
 
 ## TL;DR
+
+M10 (retrospectives, RFC-0010) is built on `claude/project-thread-h15to7` as a
+draft PR, from a cloud session on 2026-12-08: the user-run `standard-retro`
+skill and Copilot prompt, the `ai/gotchas.md` starter (seeded by `init`/`adopt`,
+and in this repo), gotcha titles in the session brief, and the `AGENTS.md`
+pointer. RFC-0010 is concluded and ADR-0026 is Accepted (the owner confirmed the
+promotion threshold and the no-transcripts rule on 2026-12-08). The trial retro's five proposals are in RFC-0010's
+`artifacts/trial-retro-2026-12-08.md`, none applied yet. Earlier state follows.
 
 M9 (setup wizard, ADR-0025) shipped in v1.5.0 on 2026-10-20: PR 22 merged into
 `main` as `3d96ac2`, the `v1.5.0` tag published to PyPI, and the GitHub Release
@@ -21,6 +29,15 @@ designs are RFC-0008 (distribution, approved and still Open) and RFC-0010
 (retrospectives, drafted).
 
 ## Recently touched
+
+- M10 slice 1 (2026-12-08), test-first: `tests/test_retro.py` (skill
+  frontmatter, guardrails, Copilot twin, `AGENTS.md` pointer, starter format),
+  plus new cases in `test_session_context.py`, `test_manifest.py`, `test_init.py`,
+  and `test_payload_includes_checks.py`. `session_context.py` lists every
+  `## G-N:` title outside HTML comments and says nothing when the file is absent.
+  `docs/STANDARDS.md` documents `ai/gotchas.md` (optional, not in the structural
+  check's core list). 35/35 suites, standards check 0 errors, ruff clean.
+  The ADR-0022 branch named below is not on GitHub; only `main` is.
 
 - v1.5.1 released (2026-10-20). A code review of the CLI and `update` paths
   (`src tests`) found seven issues; the six real fixes landed via PR 24 (merged

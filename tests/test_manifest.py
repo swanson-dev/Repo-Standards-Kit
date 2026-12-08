@@ -19,6 +19,10 @@ class ManifestTests(unittest.TestCase):
             "ai/current-state.md",
         )
         self.assertEqual(
+            SCAFFOLD_ONCE["docs/templates/ai-starters/gotchas.md"],
+            "ai/gotchas.md",
+        )
+        self.assertEqual(
             SCAFFOLD_ONCE["docs/templates/STANDARDS-CHECKLIST.md.template"],
             "docs/STANDARDS-CHECKLIST.md",
         )

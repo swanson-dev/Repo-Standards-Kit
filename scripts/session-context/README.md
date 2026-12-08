@@ -7,7 +7,7 @@ canonical `ai/` files.
 
 | Invocation | Mode | What it does |
 |---|---|---|
-| `python scripts/session-context/session_context.py` | manual | Prints handoff, current-state, next-actions, and open-question highlights. |
+| `python scripts/session-context/session_context.py` | manual | Prints handoff, current-state, next-actions, and open-question highlights, plus every `ai/gotchas.md` title when that file exists. |
 | `python scripts/session-context/session_context.py --hook` | hook | Same summary, but always exits 0 and never blocks session start. |
 
 The script never writes files, never calls the network, and never calls an LLM.

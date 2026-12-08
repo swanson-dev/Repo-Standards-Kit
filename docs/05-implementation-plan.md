@@ -2,7 +2,7 @@
 
 ## Roadmap
 
-> No milestone is active. M9 — Setup wizard (RFC-0009, ADR-0025) shipped in v1.5.0. The next designs are RFC-0008 (distribution) and RFC-0010 (retrospectives).
+> Active milestone: M10 — Retrospectives (RFC-0010, ADR-0026). M9 — Setup wizard shipped in v1.5.0. The next design is RFC-0008 (distribution).
 
 | Milestone                        | Outcome                                                                                  | Target   | Status  |
 |----------------------------------|------------------------------------------------------------------------------------------|----------|---------|
@@ -15,6 +15,7 @@
 | M7 — Documentation profile | First-class profile for documentation/spec repos linked to implementation elsewhere | v1.2.0 | shipped |
 | M8 — Automation engine | Block-once Stop hooks, per-repo drift rules, a commit-type changelog rule, and a CI drift check | v1.4.0 | shipped |
 | M9 — Setup wizard | A state-aware `standards` menu, a setup wizard that asks what a repo contains, and four combinable profiles (RFC-0009, ADR-0025) | v1.5.0 | shipped |
+| M10 — Retrospectives | A user-run `standard-retro` skill and `ai/gotchas.md`, listed by title in the session brief (RFC-0010, ADR-0026) | v1.6.0 | active |
 
 ### Shipped slices (M1 — Foundation)
 
@@ -51,6 +52,12 @@
 | 1 | Add `documentation` to CLI/check/profile fixture plumbing | Shipped |
 | 2 | Add `docs/source-map.md` template and profile matrix/docs updates | Shipped |
 | 3 | Record RFC-0006 and ADR-0021 for the new profile | Shipped |
+
+### Slices (M10 — Retrospectives)
+
+| Slice | Scope | Status |
+|---|---|---|
+| 1 | The `standard-retro` skill and Copilot prompt, the `ai/gotchas.md` starter seeded by `init`/`adopt`, gotcha titles in the session brief, and the `AGENTS.md` pointer | In progress |
 
 ### Shipped slices (M9 — Setup wizard)
 

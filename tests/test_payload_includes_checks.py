@@ -43,11 +43,13 @@ class PayloadIncludesChecksTests(unittest.TestCase):
             ".claude/skills/standard-update-changelog/SKILL.md",
             ".claude/skills/standard-get-session-context/SKILL.md",
             ".claude/skills/standard-compact-snapshot/SKILL.md",
+            ".claude/skills/standard-retro/SKILL.md",
             ".github/prompts/standards-check.prompt.md",
             ".github/prompts/standard-update-handoff.prompt.md",
             ".github/prompts/standard-update-changelog.prompt.md",
             ".github/prompts/standard-get-session-context.prompt.md",
             ".github/prompts/standard-compact-snapshot.prompt.md",
+            ".github/prompts/standard-retro.prompt.md",
             "docs/templates/skill-template.md",
             "docs/templates/skill-prompt-template.md",
         ):

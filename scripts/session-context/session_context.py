@@ -21,6 +21,7 @@ AI_FILES = (
     Path("ai") / "next-actions.md",
     Path("ai") / "open-questions.md",
 )
+GOTCHAS = Path("ai") / "gotchas.md"  # optional: no staleness check, no warning when absent
 HANDOFF_STALE_DAYS = 5
 ROLLING_STALE_DAYS = 14
 
@@ -100,6 +101,13 @@ def question_headings(text: str, max_lines: int = 5) -> list[str]:
     return [heading for heading, status in questions if status == "open"][:max_lines]
 
 
+def gotcha_titles(text: str) -> list[str]:
+    # Every title, not a capped few: the titles are how an agent knows to open the
+    # file (ADR-0026). The starter's example sits in an HTML comment.
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    return [m.group(1).strip() for m in re.finditer(r"(?m)^##\s+(G-\d+:.+)$", text)]
+
+
 def build_brief(root: Path) -> list[str]:
     lines = ["Session Context", f"Repo: {root}"]
     warnings: list[str] = []
@@ -145,6 +153,12 @@ def build_brief(root: Path) -> list[str]:
         lines.append("")
         lines.append("Open Questions:")
         lines.extend(f"- {item}" for item in (question_headings(open_questions, 5) or ["(no open question headings found)"]))
+
+    titles = gotcha_titles(read_text(root / GOTCHAS) or "")
+    if titles:
+        lines.append("")
+        lines.append("Gotchas (open ai/gotchas.md when one matches your task):")
+        lines.extend(f"- {title}" for title in titles)
 
     if warnings:
         lines.append("")

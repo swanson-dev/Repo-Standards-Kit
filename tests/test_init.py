@@ -78,6 +78,7 @@ class InitTests(unittest.TestCase):
             self.assertEqual(marker["profile"], "library")
             self.assertIn("docs/STANDARDS.md", marker["tracked"])
             self.assertTrue((target / "ai" / "current-state.md").is_file())
+            self.assertTrue((target / "ai" / "gotchas.md").is_file())
             from standards.marker import sha256_file
             self.assertEqual(
                 marker["tracked"]["docs/STANDARDS.md"],
