@@ -23,6 +23,12 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - `AGENTS.md`'s kit section points to `ai/gotchas.md` and suggests a retro after a
   rough session.
 
+### Fixed
+- The shipped `repo-standards.yml` test job runs on `ubuntu-24.04` instead of
+  `ubuntu-latest`. GitHub's `ubuntu-latest` moved to 26.04, where
+  `actions/setup-python` has no Python 3.9, so the py3.9 job failed before running
+  any tests.
+
 ## [1.5.1] - 2026-10-20
 
 ### Fixed
