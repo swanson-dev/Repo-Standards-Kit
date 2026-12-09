@@ -1,5 +1,5 @@
 ---
-written: 2026-12-08T21:45:00Z
+written: 2026-12-09T16:45:00Z
 written_by: claude (for Josh Swanson)
 for: next-session
 ---
@@ -7,6 +7,13 @@ for: next-session
 # Handoff
 
 ## TL;DR
+
+2026-12-09: adoption work started (owner wants the kit easier for others to
+adopt). Branch `claude/project-thread-xcoo7o` stops copying the kit's 16 script
+tests into adopters (`iter_payload` skips `test_*.py`), cutting a fresh
+`adopt --profile application` from 110 files to 94. Next, the owner chose to
+build RFC-0008's plugin split plus CLI-served templates (target about 30 files).
+Earlier state follows.
 
 M10 (retrospectives, RFC-0010) is built on `claude/project-thread-h15to7` as a
 draft PR, from a cloud session on 2026-12-08: the user-run `standard-retro`

@@ -67,6 +67,23 @@ class ManifestTests(unittest.TestCase):
         self.assertFalse(any(r == "ai/handoff.md" for r in rels))
         self.assertFalse(any(r.endswith(".pyc") for r in rels))
 
+    def test_iter_payload_skips_the_kits_own_script_tests(self):
+        from standards.manifest import iter_payload
+        from standards.payload import payload_root
+        rels = {rel for _full, rel in iter_payload(payload_root())}
+        tests = [r for r in rels if Path(r).name.startswith("test_") and r.endswith(".py")]
+        self.assertEqual(tests, [])
+        self.assertIn("scripts/standards-check/check.py", rels)
+
+    def test_init_copies_no_script_tests(self):
+        import tempfile
+
+        from standards.init import run_init
+        with tempfile.TemporaryDirectory() as d:
+            run_init(Path(d), profile="library", adopted="2026-12-09")
+            copied = sorted(p.name for p in Path(d).rglob("test_*.py"))
+        self.assertEqual(copied, [])
+
 
     def test_copilot_hook_file_ships_from_a_template_source(self):
         from standards.manifest import is_excluded_from_tracked, iter_payload

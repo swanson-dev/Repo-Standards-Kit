@@ -43,6 +43,8 @@ form-factor rationale and ADR-0020 for the AI continuity commands.
 
 ## Tests
 
+These live in the kit's own repo and are not copied into adopting repos.
+
 ```
 python scripts/update-handoff/test_update_handoff.py
 ```

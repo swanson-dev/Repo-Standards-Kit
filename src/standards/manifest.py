@@ -120,11 +120,16 @@ def classify(rel: str) -> str:
     return "kit-tracked"
 
 
+def _is_script_test(name: str) -> bool:
+    return name.startswith("test_") and name.endswith(".py")
+
+
 def iter_payload(root: Path, agents=None):
     """Yield (absolute_path, payload_relative_posix) for every enumerated payload file.
 
-    Only PAYLOAD_DIRS + PAYLOAD_FILES are read; __pycache__ dirs and *.pyc files
-    are skipped so build artifacts never leak into adopters. With `agents`, only
+    Only PAYLOAD_DIRS + PAYLOAD_FILES are read; __pycache__ dirs, *.pyc files and
+    the kit's own script tests (test_*.py) are skipped, so build artifacts and kit
+    development files never leak into adopters. With `agents`, only
     that repo's hook file is yielded; without, every payload file is.
     """
     root = Path(root)
@@ -136,7 +141,7 @@ def iter_payload(root: Path, agents=None):
         for dirpath, dirs, files in os.walk(base):
             dirs[:] = [x for x in dirs if x != "__pycache__"]
             for name in files:
-                if name.endswith(".pyc"):
+                if name.endswith(".pyc") or _is_script_test(name):
                     continue
                 full = Path(dirpath) / name
                 rel = full.relative_to(root).as_posix()
