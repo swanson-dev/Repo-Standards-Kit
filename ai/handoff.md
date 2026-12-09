@@ -10,7 +10,7 @@ for: next-session
 
 PR 27 (M10 slice 1: `standard-retro`, `ai/gotchas.md`, ADR-0026 Accepted)
 merged into `main` on 2026-12-08. The owner then approved all five trial-retro
-proposals, applied on `claude/project-thread-h15to7`: one shared example-hiding
+proposals, applied on `claude/retro-fixes-179677454910045`: one shared example-hiding
 test table (which fixed `checks/_text.py` missing `~~~` and longer fences, and
 moved the structural check onto it), `.gitattributes`, gotchas G-1 and G-2, a
 drift-hook test that the working tree stays clean (retiring that trap; the
