@@ -50,9 +50,12 @@ Git LFS.
 
 ## Templates
 
-- [`../templates/discovery-note-template.md`](../templates/discovery-note-template.md) - soft-landing template for general notes.
-- [`../templates/discovery-meeting-template.md`](../templates/discovery-meeting-template.md) - soft-landing template for meeting notes.
-- [`../templates/discovery-artifact-template.md`](../templates/discovery-artifact-template.md) - pointer-first artifact index template.
-- [`../templates/discovery-use-case.md`](../templates/discovery-use-case.md) - soft-landing template for use cases.
+Print one with `standards template <name>`, for example
+`standards template discovery-note > docs/discovery/2026-01-01-source-topic.md`.
+
+- `discovery-note` - soft-landing template for general notes.
+- `discovery-meeting` - soft-landing template for meeting notes.
+- `discovery-artifact` - pointer-first artifact index template.
+- `discovery-use-case` - soft-landing template for use cases.
 
 Neither template is required. Use them when they help, ignore them when stakeholder material has its own shape.

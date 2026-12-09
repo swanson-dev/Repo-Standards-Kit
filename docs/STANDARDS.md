@@ -58,7 +58,7 @@ If your repo doesn't fit, **pick the closest profile** and record any deviations
 | `docs/decisions/` | ADRs (folder + README, even if empty). |
 | `docs/discovery/` | Lightweight stakeholder, research, and reconnaissance notes (folder + README). |
 | `docs/rfcs/` | RFC folder (folder + README). |
-| `docs/templates/` | Starter templates (kit-supplied). |
+| `docs/templates/` | The ADR, RFC, and skill templates; `standards template` serves the rest. |
 | `ai/current-state.md` | Living snapshot of repo state. |
 | `ai/next-actions.md` | Ordered, scoped next steps. |
 | `ai/open-questions.md` | Anchored unresolved questions. |
@@ -284,7 +284,7 @@ These folders are optional and should not be created just because the kit mentio
 | `support/troubleshooting/` | Recurring symptoms, likely causes, checks, fixes, and escalation paths. |
 | `support/guides/` | User, admin, contributor, or operator guides that do not belong in numbered docs. |
 
-Use templates under `docs/templates/` when starting these documents. `standards doctor --recommend` may suggest optional lanes from repo state. AI agents may also suggest them from session context, such as when a conversation captures a meeting, incident, design note, support guide, or external artifact. These recommendations are advisory and non-blocking; no files are created unless the user asks.
+Start these documents from `standards template <name>` (run `standards template` to list the names); a copy in the repo's `docs/templates/` takes priority. `standards doctor --recommend` may suggest optional lanes from repo state. AI agents may also suggest them from session context, such as when a conversation captures a meeting, incident, design note, support guide, or external artifact. These recommendations are advisory and non-blocking; no files are created unless the user asks.
 
 ## AGENTS.md pattern
 
@@ -404,7 +404,7 @@ procedure is kept as a description of what those commands do.
 4. Fill `docs/STANDARDS.md` from `docs/templates/STANDARDS.md.template`.
 5. Fill `docs/STANDARDS-CHECKLIST.md` from `docs/templates/STANDARDS-CHECKLIST.md.template`.
 6. Seed `ai/*.md` from `docs/templates/ai-starters/`.
-7. Create the numbered docs your profiles make Required or Expected from their templates, and tick them in the checklist. `standards init` and `standards adopt` do this and never overwrite an existing doc. The checklist lists the profile extras for you to create, such as `docs/source-map.md` from `docs/templates/source-map-template.md` for `documentation` repos.
+7. Create the numbered docs your profiles make Required or Expected from their templates, and tick them in the checklist. `standards init` and `standards adopt` do this and never overwrite an existing doc. The checklist lists the profile extras for you to create, such as `docs/source-map.md` from `docs/templates/source-map-template.md` (or `standards template source-map`) for `documentation` repos.
 8. Adopt `.github/pull_request_template.md` and `.github/workflows/repo-standards.yml`.
 9. Run the CI check locally if possible; commit when green.
 

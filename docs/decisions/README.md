@@ -53,5 +53,6 @@ If a decision is the result of an RFC, the RFC's `Follow-ups → ADR to write` f
 | [0023](./0023-enforce-doc-and-continuity-upkeep-with-block-once-stop-hooks-and-a-drift-map.md) | Enforce doc and continuity upkeep with block-once Stop hooks and a drift map |
 | [0025](./0025-set-up-repos-through-a-guided-menu-with-four-combinable-profiles.md) | Set up repos through a guided menu with four combinable profiles |
 | [0026](./0026-turn-session-lessons-into-approved-fixes-with-a-user-run-retro.md) | Turn session lessons into approved fixes with a user-run retro |
+| [0027](./0027-serve-optional-templates-from-the-cli-instead-of-copying-them.md) | Serve optional templates from the CLI instead of copying them |
 
 (Index is maintained manually for now; Slice 4 may automate it.)

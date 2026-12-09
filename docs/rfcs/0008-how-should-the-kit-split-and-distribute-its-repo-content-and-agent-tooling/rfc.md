@@ -96,6 +96,10 @@ Decided 2026-10-15: this repo. `.claude-plugin/marketplace.json` sits at the rep
 
 `standards update` then manages only repo content: the managed block in `AGENTS.md`, the CI workflow, the cloud-agent hook file, and the plugin declarations.
 
+### Templates (added 2026-12-09)
+
+Templates were outside this RFC's split. [ADR-0027](../../decisions/0027-serve-optional-templates-from-the-cli-instead-of-copying-them.md) already stops copying the 22 templates no in-repo script reads, and serves them through `standards template <name>`. When the plugin takes over the scripts, the remaining ADR, RFC and skill templates can move to the CLI too. Until the plugin ships, scripts stay in repos (owner's choice, 2026-12-09).
+
 ### Migration for existing adopters
 
 `standards update` already reports removals. Kit-tracked copies the adopter never modified (the hash still matches) are removed; modified copies stay and are flagged in the report. The update also adds the plugin declarations. Repos that skip the plugin keep today's behavior through `AGENTS.md`.
