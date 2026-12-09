@@ -3,9 +3,13 @@ from __future__ import annotations
 
 import re
 
-_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-_FENCED_RE = re.compile(r"```.*?```", re.DOTALL)
-_INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+# Comments, fenced blocks (``` or ~~~, closed by the same run), and code spans
+# (opened and closed by backtick runs of the same length), matched leftmost-first.
+# src/standards/init.py keeps a copy (HIDDEN_RE); tests/test_example_hiding.py
+# runs one table of cases against both.
+_FENCE = r"^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*\1[ \t]*$"
+_HIDDEN_RE = re.compile(rf"<!--.*?-->|{_FENCE}|(?<!`)(`+)(?!`)[^\n]*?(?<!`)\2(?!`)",
+                        re.DOTALL | re.MULTILINE)
 
 
 def _blank(match) -> str:
@@ -16,10 +20,6 @@ def strip_code_and_comments(text: str) -> str:
     """Blank out HTML comments, fenced code blocks, and inline code spans.
 
     Replaced with spaces (newlines preserved) so links/placeholders inside them
-    are not scanned and line numbers stay correct. Order matters: comments first
-    (a comment may contain backticks), then fenced, then inline spans.
+    are not scanned and line numbers stay correct.
     """
-    text = _COMMENT_RE.sub(_blank, text)
-    text = _FENCED_RE.sub(_blank, text)
-    text = _INLINE_CODE_RE.sub(lambda m: " " * len(m.group(0)), text)
-    return text
+    return _HIDDEN_RE.sub(_blank, text)
