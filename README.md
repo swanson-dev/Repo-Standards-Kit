@@ -68,7 +68,7 @@ Then `standards update .` applies it. The rules for what changes:
 ```sh
 pipx install repo-standards-kit     # recommended (isolated install)
 # or
-uvx repo-standards-kit standards --version   # run without installing
+uvx --from repo-standards-kit standards --version   # run without installing
 # or
 pip install repo-standards-kit
 ```
