@@ -6,10 +6,10 @@ import re
 # Comments, fenced blocks, and code spans that hold examples, not content.
 # src/standards/init.py keeps a copy of hidden_spans; tests/test_example_hiding.py
 # runs one table of cases against both.
-# Opening fence: ``` or ~~~ at a line start, after optional blockquote markers and
-# one list marker. A backtick fence's info string can't hold backticks.
+# Opening fence: ``` or ~~~ at a line start, after any nesting of blockquote and
+# list markers. A backtick fence's info string can't hold backticks.
 _FENCE_OPEN_RE = re.compile(
-    r"[ \t]*((?:>[ \t]*)*)(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?(?:(`{3,})[^`\n]*|(~{3,})[^\n]*)\n")
+    r"[ \t]*((?:>[ \t]*|(?:[-*+]|\d{1,9}[.)])[ \t]+)*)(?:(`{3,})[^`\n]*|(~{3,})[^\n]*)\n")
 _FENCE_CLOSE_RE = re.compile(r"[ \t]*((?:>[ \t]*)*)(`{3,}|~{3,})[ \t]*$")
 _CODE_SPAN_RE = re.compile(r"(`+)(?!`)[^\n]*?(?<!`)\1(?!`)")
 
