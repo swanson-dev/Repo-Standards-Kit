@@ -1,5 +1,5 @@
 ---
-written: 2026-12-09T16:45:00Z
+written: 2026-12-10T13:10:00Z
 written_by: claude (for Josh Swanson)
 for: next-session
 ---
@@ -7,6 +7,15 @@ for: next-session
 # Handoff
 
 ## TL;DR
+
+2026-12-10: branch `claude/readme-upgrade-preview-1796905817` (stacked on
+`claude/templates-from-cli-1796835584`, so merge PRs 29 and 30 first) adds
+`standards update --diff`, which prints a unified diff per changed file plus the
+kit version change and writes nothing, and rewrites `README.md` to lead with
+enforcement (Stop hook plus CI drift check, with real output), drift detection
+and reviewable upgrades. No ADR: a read-only flag on an existing command, in
+line with the 2026-05-29 update design (non-interactive, no y/N prompt).
+Earlier state follows.
 
 2026-12-09: adoption work started (owner wants the kit easier for others to
 adopt). Branch `claude/project-thread-xcoo7o` stops copying the kit's 16 script
