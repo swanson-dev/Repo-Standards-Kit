@@ -129,6 +129,7 @@ Use `standards adopt` instead for an existing repo with local files.""",
         description="Reconcile an already adopted repo with this kit version.",
         epilog="""Examples:
   standards update .
+  standards update --diff .
   standards update --dry-run C:\\path\\to\\repo
 
 Requires an existing .standards-kit.json marker.""",
@@ -137,6 +138,9 @@ Requires an existing .standards-kit.json marker.""",
     p_update.add_argument("target", nargs="?", default=".", help="Target repo (default: .)")
     p_update.add_argument("--dry-run", action="store_true",
                           help="Preview changes without writing anything.")
+    p_update.add_argument("--diff", action="store_true",
+                          help="Show a unified diff of every file the update would change; "
+                               "writes nothing.")
     parsers["update"] = p_update
 
     p_adopt = sub.add_parser(
@@ -340,7 +344,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "update":
         try:
-            report = run_update(Path(args.target), dry_run=args.dry_run)
+            diffs: dict[str, str] | None = {} if args.diff else None
+            before = (read_marker(Path(args.target)) or {}).get("kit_version", "?")
+            report = run_update(Path(args.target), dry_run=args.dry_run or args.diff,
+                                diffs=diffs)
         except FileNotFoundError as exc:
             print(f"error: {exc}", file=sys.stderr)
             print(
@@ -352,14 +359,22 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
-        prefix = "[dry-run] " if args.dry_run else ""
+        if diffs is not None:
+            for rel in sorted(diffs):
+                print(diffs[rel], end="" if diffs[rel].endswith("\n") else "\n")
+        prefix = "[preview] " if args.diff else "[dry-run] " if args.dry_run else ""
+        if args.diff:
+            print(f"{prefix}kit {before} -> {__version__}")
         summary = ", ".join(f"{k}={len(report[k])}" for k in
                             ("updated", "spliced", "added", "conflicts", "unchanged", "removed"))
         print(f"{prefix}standards update: {summary}")
         if report["conflicts"]:
             print("conflicts (your file kept; kit version written as <path>.kit-"
                   f"{__version__}): " + ", ".join(report["conflicts"]), file=sys.stderr)
-        print("Run `python scripts/standards-check/check.py` to re-verify.")
+        if args.diff:
+            print("Nothing was written. Run `standards update` to apply these changes.")
+        else:
+            print("Run `python scripts/standards-check/check.py` to re-verify.")
         return 0
 
     if args.command == "adopt":

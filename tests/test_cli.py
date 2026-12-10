@@ -318,6 +318,21 @@ class CliTests(unittest.TestCase):
             self.assertEqual(res.returncode, 0, res.stderr)
             self.assertEqual(before, sorted(p.name for p in target.rglob("*")))
 
+    def test_update_diff_previews_changes_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d)
+            self._run("init", "--profile", "library", str(target), cwd=REPO)
+            (target / "docs" / "STANDARDS.md").unlink()
+            before = sorted(str(p) for p in target.rglob("*"))
+            marker = (target / ".standards-kit.json").read_text(encoding="utf-8")
+            res = self._run("update", "--diff", str(target), cwd=REPO)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn("+++ b/docs/STANDARDS.md", res.stdout)
+            self.assertIn("[preview]", res.stdout)
+            self.assertIn("standards update", res.stdout)
+            self.assertEqual(before, sorted(str(p) for p in target.rglob("*")))
+            self.assertEqual(marker, (target / ".standards-kit.json").read_text(encoding="utf-8"))
+
     def test_update_without_marker_errors(self):
         with tempfile.TemporaryDirectory() as d:
             res = self._run("update", d, cwd=REPO)
