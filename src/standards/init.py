@@ -31,11 +31,12 @@ ADOPT_REPORT_KEYS = ("added", "unchanged", "spliced", "conflicts", "scaffolded")
 CHECKLIST = "docs/STANDARDS-CHECKLIST.md"
 PROFILE_LINE_RE = re.compile(r"\*\*Profile:\*\*[^\n]*")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-_FENCE = r"^[ \t]*(?:>[ \t]*)*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*(?:>[ \t]*)*\1[ \t]*$"
+_FENCE = (r"^[ \t]*(?:>[ \t]*)*(?P<fence>(?P<fch>[`~])(?P=fch){2,})[^\n]*\n.*?"
+          r"^[ \t]*(?:>[ \t]*)*(?P=fence)(?P=fch)*[ \t]*$")
 # Examples that are never edited: comments, fenced blocks, and inline code. A code
 # span opens and closes with backtick runs of the same length, so ``**Profile:** x``
 # is one span, not two empty ones.
-HIDDEN_RE = re.compile(rf"<!--.*?-->|{_FENCE}|(?<!`)(`+)(?!`)[^\n]*?(?<!`)\2(?!`)",
+HIDDEN_RE = re.compile(rf"<!--.*?-->|{_FENCE}|(?<!`)(?P<tick>`+)(?!`)[^\n]*?(?<!`)(?P=tick)(?!`)",
                        re.DOTALL | re.MULTILINE)
 # Where a doc mention doesn't count. Inline code does count: rows name docs in it.
 UNCOUNTED_RE = re.compile(rf"<!--.*?-->|{_FENCE}", re.DOTALL | re.MULTILINE)
