@@ -1,59 +1,28 @@
 # `docs/templates/`
 
-Starter templates for every artifact the kit ships. Copy these into a downstream repo when adopting the kit; copy individual templates when authoring a new artifact in an already-adopted repo.
+Starter templates for every artifact the kit ships.
 
-`standards adopt` (existing repos) and `standards init` (empty repos) automate the copy + parametrize step.
+An adopting repo keeps only the four templates its own scripts read: the ADR,
+RFC, and paired skill skeletons below. Every other template stays in the
+`standards` package. Print one with `standards template <name>`, and list them
+all with `standards template`. To customize a template for your repo, save it
+here under its kit filename; `standards template` and the scripts then use your
+copy instead of the kit's.
+
+```sh
+standards template incident > support/incidents/2026-01-01-db-outage.md
+```
+
+`standards adopt` (existing repos) and `standards init` (empty repos) create the
+docs your profiles need from these templates for you.
 
 ## What's here
 
-### Decision artifacts
+### Decision artifacts (kept in the repo)
 - [`adr-template.md`](./adr-template.md) — MADR 3.0 Architecture Decision Record.
 - [`rfc-template.md`](./rfc-template.md) — Time-boxed technical investigation.
 
-### Discovery soft-landing templates (optional)
-- [`discovery-note-template.md`](./discovery-note-template.md)
-- [`discovery-meeting-template.md`](./discovery-meeting-template.md)
-- [`discovery-artifact-template.md`](./discovery-artifact-template.md) — pointer-first index for external artifacts; do not commit raw binaries by default.
-- [`discovery-use-case.md`](./discovery-use-case.md)
-
-Hand-authored discovery notes from these templates are normal tracked markdown files under `docs/discovery/`. Link them from any structured doc, RFC, or ADR they later inform.
-
-### Optional knowledge lanes
-- [`design-template.md`](./design-template.md) — for optional `docs/design/` notes.
-- [`incident-template.md`](./incident-template.md) — for optional `support/incidents/` notes.
-- [`troubleshooting-template.md`](./troubleshooting-template.md) — for optional `support/troubleshooting/` notes.
-- [`guide-template.md`](./guide-template.md) — for optional `support/guides/` docs.
-
-These folders are not scaffolded by default. Create them when they fit the repo,
-or let `standards doctor --recommend` point out likely candidates.
-
-### Numbered-doc skeletons (`docs/00–10`)
-- `overview-template.md` → `docs/00-overview.md` (seeded automatically at adoption).
-- [`prd-template.md`](./prd-template.md) → `docs/01-prd.md`
-- [`architecture-template.md`](./architecture-template.md) → `docs/02-architecture.md`
-- [`data-model-template.md`](./data-model-template.md) → `docs/03-data-model.md`
-- [`api-and-integrations-template.md`](./api-and-integrations-template.md) → `docs/04-api-and-integrations.md`
-- [`implementation-plan-template.md`](./implementation-plan-template.md) → `docs/05-implementation-plan.md`
-- [`runbook-template.md`](./runbook-template.md) → `docs/06-runbook.md`
-- [`testing-template.md`](./testing-template.md) → `docs/07-testing.md`
-- [`security-template.md`](./security-template.md) → `docs/08-security-and-compliance.md`
-- [`deployment-template.md`](./deployment-template.md) → `docs/09-deployment.md`
-- `glossary-template.md` → `docs/10-glossary.md` (seeded automatically at adoption).
-
-### Profile-specific extras
-- [`versioning-policy-template.md`](./versioning-policy-template.md) — library profile.
-- [`environments-template.md`](./environments-template.md) — application profile.
-- [`data-contract-template.md`](./data-contract-template.md) — data profile (one per dataset).
-- [`source-map-template.md`](./source-map-template.md) — documentation profile.
-
-### `ai/` starters (seeded automatically at adoption)
-- `ai-starters/current-state.md` → `ai/current-state.md`
-- `ai-starters/next-actions.md` → `ai/next-actions.md`
-- `ai-starters/open-questions.md` → `ai/open-questions.md`
-- `ai-starters/gotchas.md` → `ai/gotchas.md`
-- `ai-starters/handoff.md` → `ai/handoff.md`
-
-### Skill skeletons
+### Skill skeletons (kept in the repo)
 - [`skill-template.md`](./skill-template.md) — Claude `SKILL.md` skeleton.
 - [`skill-prompt-template.md`](./skill-prompt-template.md) — Copilot `.prompt.md` skeleton.
 
@@ -63,17 +32,52 @@ same one-line description, and the same core invocation guidance. Add the name
 to `AGENTS.md` `## Available skills` so agents can discover it. Example index
 row: ``| `review-docs` | Review docs before shipping |``.
 
+### Discovery soft-landing templates (optional)
+- `discovery-note`, `discovery-meeting`, `discovery-use-case`
+- `discovery-artifact` — pointer-first index for external artifacts; do not commit raw binaries by default.
+
+Hand-authored discovery notes from these templates are normal tracked markdown files under `docs/discovery/`. Link them from any structured doc, RFC, or ADR they later inform.
+
+### Optional knowledge lanes
+- `design` — for optional `docs/design/` notes.
+- `incident` — for optional `support/incidents/` notes.
+- `troubleshooting` — for optional `support/troubleshooting/` notes.
+- `guide` — for optional `support/guides/` docs.
+
+These folders are not scaffolded by default. Create them when they fit the repo,
+or let `standards doctor --recommend` point out likely candidates.
+
+### Numbered-doc skeletons (`docs/00–10`)
+Setup creates the ones your profiles make Required or Expected. For the rest:
+- `overview` → `docs/00-overview.md` (seeded automatically at adoption).
+- `prd` → `docs/01-prd.md`
+- `architecture` → `docs/02-architecture.md`
+- `data-model` → `docs/03-data-model.md`
+- `api-and-integrations` → `docs/04-api-and-integrations.md`
+- `implementation-plan` → `docs/05-implementation-plan.md`
+- `runbook` → `docs/06-runbook.md`
+- `testing` → `docs/07-testing.md`
+- `security` → `docs/08-security-and-compliance.md`
+- `deployment` → `docs/09-deployment.md`
+- `glossary` → `docs/10-glossary.md` (seeded automatically at adoption).
+
+### Profile-specific extras
+- `versioning-policy` — library profile.
+- `environments` — application profile.
+- `data-contract` — data profile (one per dataset).
+- `source-map` — documentation profile.
+
+### Seeded automatically at adoption
+- `ai-starters/*.md` → `ai/current-state.md`, `ai/next-actions.md`, `ai/open-questions.md`, `ai/gotchas.md`, `ai/handoff.md`
+- `repo-readme` → `README.md`, `changelog` → `CHANGELOG.md`
+- `STANDARDS-CHECKLIST` → `docs/STANDARDS-CHECKLIST.md`
+- `STANDARDS` → a lightweight per-repo `docs/STANDARDS.md` pointer, if you want one.
+
 ### Hook config
 - `copilot-hooks.json` → `.github/hooks/standards.json`, only when the repo's
   `agents` is just `copilot`. Repos that use Claude get `.claude/settings.json`
   instead, which Copilot also reads. See `docs/STANDARDS.md` § "Optional AI
   continuity hooks".
-
-### Per-repo governance
-- `repo-readme-template.md` → `README.md` (seeded automatically at adoption).
-- `changelog-template.md` → `CHANGELOG.md` (seeded automatically at adoption).
-- [`STANDARDS.md.template`](./STANDARDS.md.template) → `docs/STANDARDS.md`
-- `STANDARDS-CHECKLIST.md.template` → `docs/STANDARDS-CHECKLIST.md` (seeded automatically at adoption).
 
 ## Convention
 

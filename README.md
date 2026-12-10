@@ -53,6 +53,10 @@ standards change --profile library,data .
 # Diagnose adoption health and optional next lanes:
 standards doctor --recommend .
 
+# List the kit's templates, or start a doc from one:
+standards template
+standards template incident > support/incidents/2026-01-01-db-outage.md
+
 # Scaffold a paired Claude/Copilot AI skill:
 standards new-skill review-docs "Review docs before shipping"
 

@@ -20,6 +20,8 @@ canonical reading order manually or invoke the script directly.
 
 ## Tests
 
+These live in the kit's own repo and are not copied into adopting repos.
+
 ```
 python scripts/session-context/test_session_context.py
 ```

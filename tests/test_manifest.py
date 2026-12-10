@@ -45,13 +45,6 @@ class ManifestTests(unittest.TestCase):
         from standards.payload import payload_root
         rels = {rel for _full, rel in iter_payload(payload_root())}
         self.assertIn("docs/templates/adr-template.md", rels)
-        self.assertIn("docs/templates/discovery-note-template.md", rels)
-        self.assertIn("docs/templates/discovery-meeting-template.md", rels)
-        self.assertIn("docs/templates/discovery-artifact-template.md", rels)
-        self.assertIn("docs/templates/design-template.md", rels)
-        self.assertIn("docs/templates/incident-template.md", rels)
-        self.assertIn("docs/templates/troubleshooting-template.md", rels)
-        self.assertIn("docs/templates/guide-template.md", rels)
         self.assertIn("scripts/_doc_lib/helpers.py", rels)
         self.assertIn("scripts/session-context/session_context.py", rels)
         self.assertIn("scripts/drift/drift.py", rels)
@@ -66,6 +59,38 @@ class ManifestTests(unittest.TestCase):
         self.assertFalse(any(r.startswith("tests/") for r in rels))
         self.assertFalse(any(r == "ai/handoff.md" for r in rels))
         self.assertFalse(any(r.endswith(".pyc") for r in rels))
+
+    def test_iter_payload_ships_only_the_templates_repo_tooling_reads(self):
+        # The new-adr/new-rfc/new-skill scripts read these from the repo; every
+        # other template is served by `standards template <name>`.
+        from standards.manifest import iter_payload
+        from standards.payload import payload_root
+        rels = {rel for _full, rel in iter_payload(payload_root())}
+        templates = {r for r in rels if r.startswith("docs/templates/")}
+        self.assertEqual(templates, {
+            "docs/templates/README.md",
+            "docs/templates/adr-template.md",
+            "docs/templates/rfc-template.md",
+            "docs/templates/skill-template.md",
+            "docs/templates/skill-prompt-template.md",
+        })
+
+    def test_iter_payload_skips_the_kits_own_script_tests(self):
+        from standards.manifest import iter_payload
+        from standards.payload import payload_root
+        rels = {rel for _full, rel in iter_payload(payload_root())}
+        tests = [r for r in rels if Path(r).name.startswith("test_") and r.endswith(".py")]
+        self.assertEqual(tests, [])
+        self.assertIn("scripts/standards-check/check.py", rels)
+
+    def test_init_copies_no_script_tests(self):
+        import tempfile
+
+        from standards.init import run_init
+        with tempfile.TemporaryDirectory() as d:
+            run_init(Path(d), profile="library", adopted="2026-12-09")
+            copied = sorted(p.name for p in Path(d).rglob("test_*.py"))
+        self.assertEqual(copied, [])
 
 
     def test_copilot_hook_file_ships_from_a_template_source(self):

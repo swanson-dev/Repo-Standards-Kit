@@ -1,5 +1,5 @@
 ---
-written: 2026-12-09T00:20:00Z
+written: 2026-12-09T16:45:00Z
 written_by: claude (for Josh Swanson)
 for: next-session
 ---
@@ -8,6 +8,17 @@ for: next-session
 
 ## TL;DR
 
+2026-12-09: adoption work started (owner wants the kit easier for others to
+adopt). Branch `claude/project-thread-xcoo7o` stops copying the kit's 16 script
+tests into adopters (`iter_payload` skips `test_*.py`), cutting a fresh
+`adopt --profile application` from 110 files to 94. Next, the owner chose to
+build RFC-0008's plugin split plus CLI-served templates (target about 30 files).
+Branch `claude/templates-from-cli-1796835584` (stacked on that one) adds
+`standards template` and copies only the ADR/RFC/skill templates (ADR-0027),
+taking a fresh adopt to 72 files. Scripts stay until the plugin ships (owner's
+choice). The plugin is blocked on RFC-0008's three host checks (Copilot cloud
+agent, Codex plugin hooks, double hook runs), which need the owner's machines.
+
 PR 27 (M10 slice 1: `standard-retro`, `ai/gotchas.md`, ADR-0026 Accepted)
 merged into `main` on 2026-12-08. The owner then approved all five trial-retro
 proposals, applied on `claude/retro-fixes-179677454910045`: one shared example-hiding
@@ -15,15 +26,7 @@ test table (which fixed `checks/_text.py` missing `~~~` and longer fences, and
 moved the structural check onto it), `.gitattributes`, gotchas G-1 and G-2, a
 drift-hook test that the working tree stays clean (retiring that trap; the
 mixed-output trap was already retired by an existing test), the owner's personal
-delete note removed, and the lost ADR-0022 branch's notes cleared.
-
-M10 (retrospectives, RFC-0010) is built on `claude/project-thread-h15to7` as a
-draft PR, from a cloud session on 2026-12-08: the user-run `standard-retro`
-skill and Copilot prompt, the `ai/gotchas.md` starter (seeded by `init`/`adopt`,
-and in this repo), gotcha titles in the session brief, and the `AGENTS.md`
-pointer. RFC-0010 is concluded and ADR-0026 is Accepted (the owner confirmed the
-promotion threshold and the no-transcripts rule on 2026-12-08). The trial retro's five proposals are in RFC-0010's
-`artifacts/trial-retro-2026-12-08.md`, none applied yet. Earlier state follows.
+delete note removed, and the lost ADR-0022 branch's notes cleared (PR 28). Earlier state follows.
 
 M9 (setup wizard, ADR-0025) shipped in v1.5.0 on 2026-10-20: PR 22 merged into
 `main` as `3d96ac2`, the `v1.5.0` tag published to PyPI, and the GitHub Release
