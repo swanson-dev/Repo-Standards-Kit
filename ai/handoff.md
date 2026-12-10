@@ -8,8 +8,8 @@ for: next-session
 
 ## TL;DR
 
-2026-12-10: branch `claude/readme-upgrade-preview-1796905817` (stacked on
-`claude/templates-from-cli-1796835584`, so merge PRs 29 and 30 first) adds
+2026-12-10: branch `claude/readme-upgrade-preview-1796905817` (based on
+main after PRs 29 and 30 merged; PR 32) adds
 `standards update --diff`, which prints a unified diff per changed file plus the
 kit version change and writes nothing, and rewrites `README.md` to lead with
 enforcement (Stop hook plus CI drift check, with real output), drift detection
