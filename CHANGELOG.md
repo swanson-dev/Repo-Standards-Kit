@@ -36,6 +36,14 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
   place; delete them by hand if you don't want them.
 
 ### Fixed
+- The content, link, and external-link checks now skip `~~~` fenced blocks and a
+  longer fence holding a shorter one, as the profile check and `init` already
+  did, so placeholders and links inside those examples no longer raise findings.
+  Fences inside blockquotes or list items (nested either way), and fences closed by a
+  longer run of the same character, are skipped everywhere too. A fence closes only
+  at the blockquote depth it opened in, whatever the spacing after `>`, so a nested
+  example can't end it early.
+  One table of cases now runs against both copies of the logic.
 - The shipped `repo-standards.yml` test job runs on `ubuntu-24.04` instead of
   `ubuntu-latest`. GitHub's `ubuntu-latest` moved to 26.04, where
   `actions/setup-python` has no Python 3.9, so the py3.9 job failed before running

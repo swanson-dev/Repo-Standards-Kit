@@ -18,15 +18,15 @@ Branch `claude/templates-from-cli-1796835584` (stacked on that one) adds
 taking a fresh adopt to 72 files. Scripts stay until the plugin ships (owner's
 choice). The plugin is blocked on RFC-0008's three host checks (Copilot cloud
 agent, Codex plugin hooks, double hook runs), which need the owner's machines.
-Earlier state follows.
 
-M10 (retrospectives, RFC-0010) is built on `claude/project-thread-h15to7` as a
-draft PR, from a cloud session on 2026-12-08: the user-run `standard-retro`
-skill and Copilot prompt, the `ai/gotchas.md` starter (seeded by `init`/`adopt`,
-and in this repo), gotcha titles in the session brief, and the `AGENTS.md`
-pointer. RFC-0010 is concluded and ADR-0026 is Accepted (the owner confirmed the
-promotion threshold and the no-transcripts rule on 2026-12-08). The trial retro's five proposals are in RFC-0010's
-`artifacts/trial-retro-2026-12-08.md`, none applied yet. Earlier state follows.
+PR 27 (M10 slice 1: `standard-retro`, `ai/gotchas.md`, ADR-0026 Accepted)
+merged into `main` on 2026-12-08. The owner then approved all five trial-retro
+proposals, applied on `claude/retro-fixes-179677454910045`: one shared example-hiding
+test table (which fixed `checks/_text.py` missing `~~~` and longer fences, and
+moved the structural check onto it), `.gitattributes`, gotchas G-1 and G-2, a
+drift-hook test that the working tree stays clean (retiring that trap; the
+mixed-output trap was already retired by an existing test), the owner's personal
+delete note removed, and the lost ADR-0022 branch's notes cleared (PR 28). Earlier state follows.
 
 M9 (setup wizard, ADR-0025) shipped in v1.5.0 on 2026-10-20: PR 22 merged into
 `main` as `3d96ac2`, the `v1.5.0` tag published to PyPI, and the GitHub Release
@@ -49,7 +49,6 @@ designs are RFC-0008 (distribution, approved and still Open) and RFC-0010
   `## G-N:` title outside HTML comments and says nothing when the file is absent.
   `docs/STANDARDS.md` documents `ai/gotchas.md` (optional, not in the structural
   check's core list). 35/35 suites, standards check 0 errors, ruff clean.
-  The ADR-0022 branch named below is not on GitHub; only `main` is.
 
 - v1.5.1 released (2026-10-20). A code review of the CLI and `update` paths
   (`src tests`) found seven issues; the six real fixes landed via PR 24 (merged
@@ -216,7 +215,7 @@ designs are RFC-0008 (distribution, approved and still Open) and RFC-0010
   in `ai/gotchas.md`, which `AGENTS.md` only points to.
 - RFC order: 0007 automation, 0008 distribution, 0009 setup wizard, 0010 retro.
 - Approved deletions are untracked dead weight only (`_delete-me/`, `dist/`,
-  tool caches). The `rm` was declined, so nothing has been deleted.
+  tool caches). Nothing has been deleted yet.
 
 ## Open threads
 
@@ -235,11 +234,10 @@ designs are RFC-0008 (distribution, approved and still Open) and RFC-0010
 - RFC-0009 is concluded. The owner approved the prototype's menu and kept its
   two departures: Enter accepts the default in brackets, and "Update" shows only
   when the repo is behind. M9 builds it.
-- RFC-0010 needs a trial retro on a real session, a threshold for promoting a
-  lesson into `ai/gotchas.md`, and a call on reading Claude Code transcripts.
-- The parked ADR-0022 branch rewrites `scripts/changelog/check_changelog.py`.
-  Once both land, the drift engine's changelog rule should replace or wrap that
-  script. Landing ADR-0022 early avoids conflicts in `CHANGELOG.md` and `ai/`.
+- The parked ADR-0022 branch (daily changelog grouping and a simpler managed
+  `AGENTS.md`) is lost: it was never pushed, and the owner couldn't find it on
+  2026-12-08. Redo it from scratch if it's still wanted. The drift engine's
+  changelog rule can now replace or wrap `scripts/changelog/check_changelog.py`.
 
 ## Research notes
 
@@ -266,32 +264,14 @@ the `remember` plugin ships Claude, Codex, and Gemini manifests plus a
 - Don't be surprised when this repo's own Stop hook blocks once at the end of a
   turn: with no marker the kit enforces, so update the named doc (usually
   `CHANGELOG.md`) or say why it is unaffected.
-- Don't build drift logic into `scripts/changelog/check_changelog.py` until the
-  parked ADR-0022 branch lands; it rewrites that script. Keep new logic in
-  `scripts/drift/`.
 - Don't let a hook treat `DriftError` as "nothing behind". The Stop hook fails
   open (exit 0) but says why on stderr; the CI check must fail loudly.
-- Don't separate profiles with commas in the checklist header. Older checkers
-  keep only the first word, so `application, data` reads as the invalid
-  `application,`. Use `application + data`.
-- Don't emit top-level `decision`/`reason` and `hookSpecificOutput` in one
-  object: Codex rejects the whole output and the block is lost.
-- Don't let `new-adr.py` number ADRs on this branch: it would pick 0022, which
-  the parked branch already uses. ADR-0024 is reserved for RFC-0008, and
-  ADR-0026 is next after it (RFC-0010).
-- Don't link to ADR-0022 from this branch; the file only exists on the parked branch.
+- Don't use ADR-0024: it's reserved for RFC-0008. ADR-0022 is free now that the
+  parked branch is gone.
 - Don't delete `docs/superpowers/`, `docs/discovery/README.md`, or the
   `discovery-note`/`-meeting`/`-artifact` templates. Accepted ADRs cite the
   first, the payload ships the second, and tests assert the templates.
-- Don't delete files without asking; `rm` was declined twice.
-- Don't ship hooks in both `.claude/settings.json` and `.github/hooks/`: every
-  Copilot host reads both and runs each hook twice. Don't create a live
-  `.github/hooks/` in the kit's own repo; the Copilot file's source is
-  `docs/templates/copilot-hooks.json`.
 - Don't add `SessionStart` to the Copilot hook file until `session_context.py`
   emits output Copilot passes to the agent; plain stdout is dropped.
-- Don't let a Stop hook write into the working tree: the Copilot cloud agent
-  commits whatever is there into its PR. The CI-runner block record lives in
-  `RUNNER_TEMP`.
 - Don't edit accepted historical ADRs just to remove mentions of deleted
   legacy surfaces.

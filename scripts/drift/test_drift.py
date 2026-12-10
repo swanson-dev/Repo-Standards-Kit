@@ -334,6 +334,19 @@ class HookTests(unittest.TestCase):
             self.assertIn("CHANGELOG.md", out["reason"])
             self.assertIn("feat: add a", out["reason"])
 
+    def test_hook_never_writes_into_the_working_tree(self):
+        # The Copilot cloud agent commits whatever is in the tree into its PR, so the
+        # CI block record must live outside it (retires the handoff's old trap).
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as runner_temp:
+            root = drifting_repo(d)
+            ci = {"GITHUB_ACTIONS": "true", "RUNNER_TEMP": runner_temp}
+            for active in (False, True):
+                for env in (None, ci):
+                    run_hook(root, stop_input(root, active=active), env)
+            status = subprocess.run(["git", "status", "--porcelain", "--ignored"], cwd=root,
+                                    capture_output=True, text=True, check=True).stdout
+            self.assertEqual(status, "")
+
     def test_second_stop_is_allowed(self):
         with tempfile.TemporaryDirectory() as d:
             root = drifting_repo(d)

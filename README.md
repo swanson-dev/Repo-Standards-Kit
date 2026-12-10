@@ -92,7 +92,7 @@ Pick the profiles that fit the repo: `application` (including IaC) | `library` |
 11. **AI Skills + hooks** (Claude Code + Copilot) for ADRs, RFCs, handoffs, changelog reminders, and running the check, plus a Stop hook that blocks once when docs fall behind the changes that should update them.
 12. A read-only **adoption doctor** (`standards doctor`) for marker health, check findings, sidecar conflicts, managed-region drift, and optional lane recommendations.
 13. Optional **knowledge-lane templates** for discovery notes, meetings, artifact indexes, design notes, incidents, troubleshooting, and guides.
-14. Optional **AI continuity commands** for session context, compact snapshots, standard handoff refreshes, and changelog updates.
+14. Optional **AI continuity commands** for session context, compact snapshots, standard handoff refreshes, and changelog updates. After a rough session you can also run `standard-retro`: it proposes evidence-backed fixes, preferring a check or test over a new rule, and records lasting traps in `ai/gotchas.md` only with your approval.
 
 ## The information flow
 

@@ -319,6 +319,13 @@ class ReconcileChecklistTests(unittest.TestCase):
         self.assertIn("\n**Profile:** documentation\n", once)
         self.assertEqual(reconcile_checklist(once, ["documentation"]), once)
 
+    def test_a_list_item_fence_inside_an_example_does_not_end_it(self):
+        from standards.init import reconcile_checklist
+        example = "```\n- ```\n  **Profile:** library\n  ```\n```\n"
+        out = reconcile_checklist(example + "\n**Profile:** application\n", ["data"])
+        self.assertIn(example, out)
+        self.assertIn("\n**Profile:** data\n", out)
+
     def test_comments_in_the_profile_line_are_kept_and_old_names_go(self):
         from standards.init import reconcile_checklist
         cases = {

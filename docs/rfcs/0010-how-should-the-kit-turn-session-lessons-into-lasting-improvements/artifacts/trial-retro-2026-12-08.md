@@ -4,7 +4,7 @@ Run on 2026-12-08 with the draft `standard-retro` skill, as RFC-0010's trial.
 
 - **Session reviewed:** `cad6c53^..bc1e6bc` (M9 slices 1 to 3, the v1.5.0 release, and the v1.5.1 code-review patch).
 - **Inputs:** `git log --stat` and commit messages for that range, `ai/handoff.md` and its history (`git log -S`), the current tree, and `python tools/run_tests.py` plus `python scripts/standards-check/check.py`. No transcripts.
-- **Applied:** nothing. Every proposal below waits on the owner's approval.
+- **Applied:** the owner approved all five on 2026-12-08. Gotcha numbers changed on the way: G-2 and G-4 below were retired by tests (one already existed), so the file holds G-1 and G-3, renumbered G-1 and G-2.
 
 ## Proposals, ranked
 
