@@ -1,15 +1,69 @@
-# Team Repository Standards Kit
+# Repo Standards Kit
 
-A versioned, opinionated set of documentation standards and templates that any repository on the team can adopt. The kit's goal is to keep documentation lean, durable, and useful for both humans and AI-assisted development workflows.
+Rules for AI coding agents that get **enforced**, not just written down, and that you can **upgrade** like any other dependency.
 
-- **Distributed as:** the [`repo-standards-kit`](https://pypi.org/project/repo-standards-kit/) package on PyPI — a zero-dependency `standards` CLI.
-- **Authoritative spec:** [`docs/STANDARDS.md`](./docs/STANDARDS.md)
-- **Agent contract:** [`AGENTS.md`](./AGENTS.md)
-- **Version history:** [`CHANGELOG.md`](./CHANGELOG.md)
+Most agent rule files are a markdown file that sits in the repo and hopes to be read. This kit gives your repo the same rules (`AGENTS.md`, ADRs, a handoff file for the next session) and then backs them up three ways:
 
-## Installation
+- **Enforced.** A Stop hook tells the agent it isn't done while docs lag behind its changes, and `standards check` fails CI on the same drift.
+- **Drift-detected.** The check knows which docs each change should touch, and `standards doctor` tells you when someone edited the kit-owned parts of a file.
+- **Upgradeable.** The kit is versioned. `standards update --diff` shows exactly what a new version changes before you accept it, and your own edits are never overwritten.
 
-The kit installs as a command-line tool. Use whichever installer you prefer:
+It's one zero-dependency Python CLI (`pip install repo-standards-kit`), and it works with Claude Code and GitHub Copilot.
+
+## Before and after
+
+An agent adds an API endpoint, commits `feat(api): add refunds endpoint`, and says it's finished. It never touched the changelog or the API doc.
+
+**Without the kit**, nothing notices. The rule "update the docs when you change the API" is in a file the agent may or may not have read, and the gap surfaces weeks later.
+
+**With the kit**, the agent's Stop hook blocks it before it can hand back:
+
+```text
+Not done yet: these docs are behind the changes that should update them.
+- CHANGELOG.md: feat(api): add refunds endpoint
+- docs/04-api-and-integrations.md: feat(api): add refunds endpoint
+Update each doc now, or reply in one line why it is unaffected and add a
+`Docs-Unaffected: doc-name (reason)` trailer when you commit.
+```
+
+And if the change reaches a pull request anyway, CI catches it:
+
+```text
+$ standards check --drift-base origin/main .
+Standards check: 2 error(s), 0 warning(s)
+  ERROR  [drift] CHANGELOG.md is behind this PR's changes: feat(api): add refunds endpoint
+  ERROR  [drift] docs/04-api-and-integrations.md is behind this PR's changes: feat(api): add refunds endpoint
+```
+
+The agent either updates the docs or records, in the commit, why they didn't need it. Either way the decision is on the record. (Both outputs above are real runs against a freshly adopted repo. In an adopting repo drift findings start as warnings; add `"check": {"drift": "error"}` to `.standards-kit.json` to fail the build.)
+
+## Upgrades you can review
+
+When a new kit version ships, upgrade the CLI and preview the change before anything is written:
+
+```text
+$ pipx upgrade repo-standards-kit
+$ standards update --diff .
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -20,7 +20,7 @@
+ ## End-of-session contract
+
+-Before you finish a session:
++Before you finish a session that produced meaningful change:
+ ...
+[preview] kit 1.4.0 -> 1.5.1
+[preview] standards update: updated=0, spliced=3, added=1, conflicts=0, unchanged=45, removed=0
+Nothing was written. Run `standards update` to apply these changes.
+```
+
+Then `standards update .` applies it. The rules for what changes:
+
+- Files you never edited are updated in place.
+- In shared files such as `AGENTS.md`, only the kit's marked block is replaced. Everything you wrote around it stays.
+- Files you edited are kept as they are. The kit's new version is written next to them as `<file>.kit-<version>` for you to merge.
+
+## Install
 
 ```sh
 pipx install repo-standards-kit     # recommended (isolated install)
@@ -19,109 +73,58 @@ uvx repo-standards-kit standards --version   # run without installing
 pip install repo-standards-kit
 ```
 
-This puts a `standards` command on your PATH. Verify it:
-
-```sh
-standards --version
-```
-
-The runtime is **stdlib-only** (Python 3.9+) — no third-party dependencies.
+The runtime is stdlib-only Python 3.9+.
 
 ## Quickstart
 
 ```sh
-# Guided: in a terminal, with no arguments, a menu walks you through setup,
-# checks, updates, changing what the repo contains, and new AI skills:
+# Guided setup: in a terminal, with no arguments, a menu walks you through it.
 standards
 
-# Adopt the kit into a NEW or empty repo (greenfield):
+# Or directly. Existing repo (keeps your files, writes sidecars on conflict):
+standards adopt --profile application .
+# New or empty repo:
 standards init --profile library .
 
-# Adopt into an EXISTING repo (non-destructive — keeps your files,
-# writes <file>.kit-<version> sidecars on conflict):
-standards adopt --profile application .
-
-# Verify a repo against the standards (use in CI):
+# Check the repo (use this in CI; the adopted workflow already does):
 standards check .
 
-# Pull in a newer kit version later (non-destructive reconcile):
+# Preview, then apply, a newer kit version:
+standards update --diff .
 standards update .
 
-# Change what an adopted repo contains (creates any newly needed docs):
-standards change --profile library,data .
-
-# Diagnose adoption health and optional next lanes:
+# Diagnose adoption health and suggest next steps:
 standards doctor --recommend .
 
-# List the kit's templates, or start a doc from one:
+# List the optional templates, or start a doc from one:
 standards template
 standards template incident > support/incidents/2026-01-01-db-outage.md
 
-# Scaffold a paired Claude/Copilot AI skill:
+# Change what the repo contains, scaffold an AI skill, list all commands:
+standards change --profile library,data .
 standards new-skill review-docs "Review docs before shipping"
-
-# See the public command list:
 standards commands
-
-# Print the standard AI session context brief:
-python scripts/session-context/session_context.py
-
-# Capture a compact pre-compaction checkpoint:
-python scripts/update-handoff/update_handoff.py --compact-snapshot --force
 ```
 
-Pick the profiles that fit the repo: `application` (including IaC) | `library` | `data` | `documentation`. Combine them with a comma, as in `--profile application,data`; `documentation` stands alone. Each profile has its own Required / Expected / Optional / N/A doc matrix, and combined profiles take the strongest tier — see [`docs/STANDARDS.md`](./docs/STANDARDS.md). Setup creates the docs your profiles make Required or Expected and ticks them in the checklist.
+Pick the profiles that fit: `application` (including IaC), `library`, `data`, or `documentation`. Combine them with a comma, as in `--profile application,data` (`documentation` stands alone). Each profile marks every doc as Required, Expected, Optional, or N/A, and combined profiles take the strongest tier. Setup creates the docs your profiles need. See [`docs/STANDARDS.md`](./docs/STANDARDS.md).
 
-- **`init`** is for blank/clean repos; it refuses if kit-owned files already exist with different content (it points you at `adopt`).
-- **`adopt`** is for repos that already have their own README, docs, or CI; it never clobbers — it keeps your files, sidecars true conflicts, and appends/splices the kit's managed block into an existing `AGENTS.md`.
-- Both seed missing `README.md` and `CHANGELOG.md` starter files, but preserve existing ones.
-- Both write a `.standards-kit.json` marker so `standards update` can keep you current.
+`init` refuses if kit files already exist with different content and points you at `adopt`. `adopt` never overwrites: it keeps your files, writes sidecars for true conflicts, and adds the kit's block to an existing `AGENTS.md`. Both write a `.standards-kit.json` marker so `update` knows what you have.
 
-## What this kit gives you
+## What's in the box
 
-1. A **standard folder layout** that scales across repo types.
-2. Four **repo profiles** (application, library, data, documentation) with explicit Required / Expected / Optional / N/A doc requirements. A repo can combine them, such as application + data, and takes the strongest tier.
-3. A **guided setup menu**: run `standards` with no arguments in a terminal. It asks what the repo contains and which agents the team uses, then creates and ticks the docs the repo needs.
-4. A defined contract for the **`ai/` directory** — four files that carry session-to-session context.
-5. **MADR 3.0 ADRs** with a defined lifecycle.
-6. **RFCs** for time-boxed technical investigations (separate from raw discovery intake).
-7. Lightweight conventions for **`docs/discovery/`** — keep stakeholder, research, and reconnaissance notes as normal tracked markdown.
-8. A **PR template** that asks the right questions about documentation, ADRs, AI context, and operational impact.
-9. A **`STANDARDS-CHECKLIST.md`** with a waiver mechanism so absences are explicit, not silent.
-10. A **CI check** (`standards check`) that enforces the structural minimum plus content-level lints, and flags docs a pull request left behind (`--drift-base`).
-11. **AI Skills + hooks** (Claude Code + Copilot) for ADRs, RFCs, handoffs, changelog reminders, and running the check, plus a Stop hook that blocks once when docs fall behind the changes that should update them.
-12. A read-only **adoption doctor** (`standards doctor`) for marker health, check findings, sidecar conflicts, managed-region drift, and optional lane recommendations.
-13. Optional **knowledge-lane templates** for discovery notes, meetings, artifact indexes, design notes, incidents, troubleshooting, and guides.
-14. Optional **AI continuity commands** for session context, compact snapshots, standard handoff refreshes, and changelog updates.
-
-## The information flow
-
-```
-docs/discovery/    →    docs/rfcs/        →    docs/decisions/    →    docs/0X-*.md
-(early context)         (investigated)          (decided)               (synthesized & durable)
-notes, reqs,            time-boxed,             MADR 3.0 ADRs,          PRD, architecture,
-use cases               spawn-or-abandon        immutable               runbook, etc.
-```
+- **An agent contract.** `AGENTS.md` is the single source for every agent, with thin `CLAUDE.md` and Copilot pointers. It sets a reading order and an end-of-session checklist.
+- **Session continuity.** Four `ai/` files (handoff, current state, next actions, open questions) carry context from one session to the next, with hooks that load the brief at session start and remind the agent to write the handoff at the end.
+- **Decision records.** MADR 3.0 ADRs and time-boxed RFCs, with naming and status rules the check validates.
+- **The check.** `standards check` covers the required structure, broken links, leftover template placeholders, skill format, ADR and RFC status, a stale handoff, and PR doc drift (`--drift-base`).
+- **Hooks and skills** for Claude Code and Copilot: new ADR, new RFC, handoff, changelog, session context, and running the check.
+- **`standard-retro`**, a user-run skill that turns a rough session's lessons into fixes you approve, such as a new check, drift rule, or `ai/gotchas.md` entry.
+- **A PR template and checklist** with a waiver line, so a skipped doc is a recorded decision rather than a silent gap.
+- **Optional templates** for discovery notes, design notes, incidents, troubleshooting, and guides, served by `standards template`.
 
 ## Adopting without the CLI
 
-If you'd rather adopt by hand (or want the full detail of what the CLI does), the manual process is documented in [`docs/STANDARDS.md`](./docs/STANDARDS.md): copy `docs/templates/`, pick a profile, fill in `docs/STANDARDS.md` + `docs/STANDARDS-CHECKLIST.md`, seed missing `README.md` and `CHANGELOG.md`, seed `ai/*.md` from `docs/templates/ai-starters/`, adopt the `.github/` workflow + PR template, and point your AI tools at `AGENTS.md`.
+You can adopt by hand. The manual process is in [`docs/STANDARDS.md`](./docs/STANDARDS.md), and the [agent-readiness checklist](./docs/STANDARDS.md#agent-readiness-checklist) confirms the result is in a trustworthy state. You lose `update`, so upgrades become a manual merge.
 
-For AI-assisted repos, use the agent-readiness checklist in [`docs/STANDARDS.md`](./docs/STANDARDS.md#agent-readiness-checklist) to confirm the agent contract, handoff files, skill pairs, and standards check are in a trustworthy state.
+## Project status
 
-Discovery artifacts are pointer-first: use markdown indexes that link to external
-files by default. Commit raw binaries only when the local repo has an explicit
-policy such as Git LFS, release assets, object storage, or another deliberate
-storage mechanism.
-
-## Documentation philosophy
-
-Keep documentation lean but scalable. Add durable docs when they improve onboarding, implementation, review, operations, traceability, or decision quality. Do not create documents only because a structure exists — that's why the kit uses **Required / Expected / Optional** rather than a single rigid required-doc list.
-
-## Roadmap
-
-All six foundational slices are **shipped** and the kit is released through v1.1.0. The living roadmap — the active
-milestone and what's planned next — and the full shipped-slice history now live in
-[`docs/05-implementation-plan.md`](./docs/05-implementation-plan.md). Design rationale is
-captured as ADRs under [`docs/decisions/`](./docs/decisions/) and investigations under
-[`docs/rfcs/`](./docs/rfcs/).
+Current release: **v1.5.1**. See [`CHANGELOG.md`](./CHANGELOG.md) for what's shipped and unreleased, and [`docs/05-implementation-plan.md`](./docs/05-implementation-plan.md) for the roadmap. Design decisions are ADRs in [`docs/decisions/`](./docs/decisions/), and investigations are RFCs in [`docs/rfcs/`](./docs/rfcs/). This kit follows its own standards.
