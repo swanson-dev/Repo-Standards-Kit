@@ -1,0 +1,5 @@
+{
+  "name": "standards-spike",
+  "version": "0.0.1",
+  "description": "Throwaway test plugin for RFC-0008's host checks: one skill and two logging hooks."
+}

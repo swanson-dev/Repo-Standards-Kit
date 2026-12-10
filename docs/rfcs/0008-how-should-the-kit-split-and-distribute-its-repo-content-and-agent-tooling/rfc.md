@@ -31,6 +31,8 @@ The owner chose the hybrid direction (CLI plus plugin) and approved this design 
 - **Prompt files.** Confirm that VS Code and Copilot CLI list `.claude/skills` skills as slash commands before retiring `.github/prompts` and its parity check.
 - **Double hook runs.** Every Copilot host also reads `.claude/settings.json` (RFC-0007 test B2), and VS Code and the Copilot CLI run a hook once per file that defines it. If the plugin carries the hooks while the repo keeps hook config for the cloud agent, those two hosts would run each hook twice. Decide which file the cloud agent gets without that.
 
+A throwaway test plugin and step-by-step instructions for all three checks are in [`artifacts/plugin-spike/`](artifacts/plugin-spike/README.md) (added 2026-12-09).
+
 ## Findings
 
 ### One plugin reaches four of five hosts

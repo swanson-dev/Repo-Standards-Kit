@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "Stop": [
+      {
+        "type": "command",
+        "bash": "python3 spike_hook.py repo",
+        "powershell": "python spike_hook.py repo",
+        "command": "python spike_hook.py repo",
+        "cwd": ".",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "standards-spike": {
+      "source": { "source": "github", "repo": "OWNER/plugin-spike-test" }
+    }
+  },
+  "enabledPlugins": {
+    "standards-spike@standards-spike": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "standards-spike",
+  "owner": { "name": "Repo-Standards-Kit RFC-0008 spike" },
+  "plugins": [
+    {
+      "name": "standards-spike",
+      "source": "./plugin",
+      "description": "Throwaway test plugin for RFC-0008's host checks."
+    }
+  ]
+}

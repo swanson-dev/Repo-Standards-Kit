@@ -1,5 +1,5 @@
 ---
-written: 2026-12-09T16:45:00Z
+written: 2026-12-10T12:50:00Z
 written_by: claude (for Josh Swanson)
 for: next-session
 ---
@@ -7,6 +7,11 @@ for: next-session
 # Handoff
 
 ## TL;DR
+
+2026-12-10: PRs 29 and 30 merged (fresh application adopt now 72 files).
+RFC-0008's three host checks have a test plugin and steps in
+`docs/rfcs/0008-.../artifacts/plugin-spike/README.md`; the owner runs them, then
+fills the Results table so the RFC can conclude (ADR-0024).
 
 2026-12-09: adoption work started (owner wants the kit easier for others to
 adopt). Branch `claude/project-thread-xcoo7o` stops copying the kit's 16 script
