@@ -39,7 +39,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - The content, link, and external-link checks now skip `~~~` fenced blocks and a
   longer fence holding a shorter one, as the profile check and `init` already
   did, so placeholders and links inside those examples no longer raise findings.
-  Fences inside a blockquote (`> ` then three backticks), and fences closed by a
+  Fences inside a blockquote or opened on a list item, and fences closed by a
   longer run of the same character, are skipped everywhere too.
   One table of cases now runs against both copies of the logic.
 - The shipped `repo-standards.yml` test job runs on `ubuntu-24.04` instead of

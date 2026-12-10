@@ -4,12 +4,12 @@ from __future__ import annotations
 import re
 
 # Comments, fenced blocks (``` or ~~~, closed by a run of the same character at
-# least as long, also inside a blockquote), and code spans
+# least as long, also inside a blockquote or list item), and code spans
 # (opened and closed by backtick runs of the same length), matched leftmost-first.
 # src/standards/init.py keeps a copy (HIDDEN_RE); tests/test_example_hiding.py
 # runs one table of cases against both.
-_FENCE = (r"^[ \t]*(?:>[ \t]*)*(?P<fence>(?P<fch>[`~])(?P=fch){2,})[^\n]*\n.*?"
-          r"^[ \t]*(?:>[ \t]*)*(?P=fence)(?P=fch)*[ \t]*$")
+_FENCE = (r"^[ \t]*(?:(?:>|[-*+]|\d{1,9}[.)])[ \t]*)*(?P<fence>(?P<fch>[`~])(?P=fch){2,})[^\n]*\n.*?"
+          r"^[ \t]*(?:(?:>|[-*+]|\d{1,9}[.)])[ \t]*)*(?P=fence)(?P=fch)*[ \t]*$")
 _HIDDEN_RE = re.compile(rf"<!--.*?-->|{_FENCE}|(?<!`)(?P<tick>`+)(?!`)[^\n]*?(?<!`)(?P=tick)(?!`)",
                         re.DOTALL | re.MULTILINE)
 
