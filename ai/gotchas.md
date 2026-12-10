@@ -17,4 +17,18 @@ Format:
 
 # Gotchas
 
-No gotchas yet.
+## G-1: Join profiles with " + " in the checklist header, not commas
+
+- **When:** writing or editing the `**Profile:**` line in `docs/STANDARDS-CHECKLIST.md`, by hand or in code.
+- **Trap:** checkers older than v1.5.0 keep only the first word, so `application, data` reads as the invalid profile `application,` and fails their structural check.
+- **Instead:** write `application + data`; that's what `init` and `change` write.
+- **Retire when:** the oldest checker the kit supports reads the whole list (the next major version can drop the old reading).
+- **Seen:** 2026-10-15, 2026-10-19, 2026-12-08
+
+## G-2: Ship hook config in only one of `.claude/settings.json` and `.github/hooks/`
+
+- **When:** changing which hook files `init`, `adopt`, or `update` write, or adding a live hook file to this repo.
+- **Trap:** every Copilot host reads both files and runs each hook twice (RFC-0007 test B2). A live `.github/hooks/` in the kit's own repo does the same here.
+- **Instead:** let `manifest.hook_file(agents)` pick one file. The Copilot file's source stays at `docs/templates/copilot-hooks.json`.
+- **Retire when:** a standards check flags a repo that has hook config in both places.
+- **Seen:** 2026-10-16, 2026-10-20, 2026-12-08

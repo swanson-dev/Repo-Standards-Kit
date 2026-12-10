@@ -117,7 +117,7 @@ Pick the profiles that fit: `application` (including IaC), `library`, `data`, or
 - **Decision records.** MADR 3.0 ADRs and time-boxed RFCs, with naming and status rules the check validates.
 - **The check.** `standards check` covers the required structure, broken links, leftover template placeholders, skill format, ADR and RFC status, a stale handoff, and PR doc drift (`--drift-base`).
 - **Hooks and skills** for Claude Code and Copilot: new ADR, new RFC, handoff, changelog, session context, and running the check.
-- **`standard-retro`**, a user-run skill that turns a rough session's lessons into fixes you approve, such as a new check, drift rule, or `ai/gotchas.md` entry.
+- **`standard-retro`**, a user-run skill for after a rough session. It proposes evidence-backed fixes, preferring a check or test over a new rule, and records lasting traps in `ai/gotchas.md` only with your approval.
 - **A PR template and checklist** with a waiver line, so a skipped doc is a recorded decision rather than a silent gap.
 - **Optional templates** for discovery notes, design notes, incidents, troubleshooting, and guides, served by `standards template`.
 
