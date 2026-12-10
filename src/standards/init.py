@@ -31,18 +31,63 @@ ADOPT_REPORT_KEYS = ("added", "unchanged", "spliced", "conflicts", "scaffolded")
 CHECKLIST = "docs/STANDARDS-CHECKLIST.md"
 PROFILE_LINE_RE = re.compile(r"\*\*Profile:\*\*[^\n]*")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-# The closer must sit in the opener's blockquote (same `>` prefix); a list marker
-# may only open a fence, since the item's closer is just indented.
-_FENCE = (r"^[ \t]*(?P<quote>(?:>[ \t]*)*)(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?"
-          r"(?P<fence>(?P<fch>[`~])(?P=fch){2,})[^\n]*\n.*?"
-          r"^[ \t]*(?P=quote)(?P=fence)(?P=fch)*[ \t]*$")
-# Examples that are never edited: comments, fenced blocks, and inline code. A code
-# span opens and closes with backtick runs of the same length, so ``**Profile:** x``
-# is one span, not two empty ones.
-HIDDEN_RE = re.compile(rf"<!--.*?-->|{_FENCE}|(?<!`)(?P<tick>`+)(?!`)[^\n]*?(?<!`)(?P=tick)(?!`)",
-                       re.DOTALL | re.MULTILINE)
-# Where a doc mention doesn't count. Inline code does count: rows name docs in it.
-UNCOUNTED_RE = re.compile(rf"<!--.*?-->|{_FENCE}", re.DOTALL | re.MULTILINE)
+# Examples that are never edited: comments, fenced blocks, and inline code.
+# scripts/standards-check/checks/_text.py keeps a copy of hidden_spans;
+# tests/test_example_hiding.py runs one table of cases against both.
+# Opening fence: ``` or ~~~ at a line start, after optional blockquote markers and
+# one list marker. A backtick fence's info string can't hold backticks.
+_FENCE_OPEN_RE = re.compile(
+    r"[ \t]*((?:>[ \t]*)*)(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?(?:(`{3,})[^`\n]*|(~{3,})[^\n]*)\n")
+_FENCE_CLOSE_RE = re.compile(r"[ \t]*((?:>[ \t]*)*)(`{3,}|~{3,})[ \t]*$")
+_CODE_SPAN_RE = re.compile(r"(`+)(?!`)[^\n]*?(?<!`)\1(?!`)")
+
+
+def _fence_end(text: str, start: int, depth: int, fence: str):
+    """End of the line that closes this fence: the same character, a run at least as
+    long, in a blockquote of the same depth. None if the fence never closes."""
+    pos = start
+    while pos < len(text):
+        eol = text.find("\n", pos)
+        eol = len(text) if eol == -1 else eol
+        m = _FENCE_CLOSE_RE.match(text[pos:eol])
+        if (m and m.group(1).count(">") == depth and m.group(2)[0] == fence[0]
+                and len(m.group(2)) >= len(fence)):
+            return eol
+        pos = eol + 1
+    return None
+
+
+def hidden_spans(text: str, code_spans: bool = True) -> list:
+    """(start, end) of every HTML comment, fenced block, and (optionally) code span,
+    scanned left to right so the first one to open wins. A code span opens and
+    closes with backtick runs of the same length."""
+    spans = []
+    i, n = 0, len(text)
+    while i < n:
+        if i == 0 or text[i - 1] == "\n":
+            m = _FENCE_OPEN_RE.match(text, i)
+            if m:
+                end = _fence_end(text, m.end(), m.group(1).count(">"), m.group(2) or m.group(3))
+                if end is not None:
+                    spans.append((i, end))
+                    i = end
+                    continue
+        if text.startswith("<!--", i):
+            close = text.find("-->", i + 4)
+            if close != -1:
+                spans.append((i, close + 3))
+                i = close + 3
+                continue
+        if code_spans and text[i] == "`" and (i == 0 or text[i - 1] != "`"):
+            m = _CODE_SPAN_RE.match(text, i)
+            if m:
+                spans.append(m.span())
+                i = m.end()
+                continue
+        i += 1
+    return spans
+
+
 # Template rows that setup replaces; a hand-written checklist may have neither.
 PLACEHOLDER_ROWS = {
     "## Profile-required": "- [ ] <doc> — <one-line note if helpful>\n",
@@ -92,10 +137,18 @@ def _stamp_ai_starter(content: str, adopted: str) -> str:
     return content
 
 
+def _gaps(spans: list, length: int) -> list:
+    out, last = [], 0
+    for a, b in spans:
+        out.append((last, a))
+        last = b
+    return out + [(last, length)]
+
+
 def _first_visible(pattern: str, text: str, after: int = 0) -> re.Match | None:
     """The first match at or past `after` that isn't inside a comment or inline code,
     so examples such as `<!-- **Profile:** library -->` are never edited."""
-    hidden = [m.span() for m in HIDDEN_RE.finditer(text)]
+    hidden = hidden_spans(text)
     return next((m for m in re.finditer(pattern, text, re.MULTILINE)
                  if m.start() >= after and not any(a <= m.start() < b for a, b in hidden)),
                 None)
@@ -152,7 +205,8 @@ def reconcile_checklist(text: str, profiles: list[str]) -> str:
         ("## Profile extras", [(EXTRAS[p], f"- `{EXTRAS[p]}` ({p} extra)\n") for p in profiles]),
     )
     for heading, items in sections:
-        visible = UNCOUNTED_RE.sub("", text)
+        # Inline code does count here: rows name docs in it.
+        visible = "".join(text[a:b] for a, b in _gaps(hidden_spans(text, code_spans=False), len(text)))
         text = _add_rows(text, heading, "".join(row for key, row in items if key not in visible))
     return text
 
