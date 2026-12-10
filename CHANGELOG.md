@@ -23,6 +23,12 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - `AGENTS.md`'s kit section points to `ai/gotchas.md` and suggests a retro after a
   rough session.
 
+### Changed
+- `init`, `adopt` and `update` no longer copy the kit's own script tests
+  (`scripts/**/test_*.py`, 16 files) into adopting repos. `standards update`
+  lists them under "removed" and stops tracking them, but leaves the files in
+  place; delete them by hand if you don't want them.
+
 ### Fixed
 - The shipped `repo-standards.yml` test job runs on `ubuntu-24.04` instead of
   `ubuntu-latest`. GitHub's `ubuntu-latest` moved to 26.04, where

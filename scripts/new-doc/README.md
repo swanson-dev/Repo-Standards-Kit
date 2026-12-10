@@ -34,6 +34,8 @@ The wrappers are documentation-grade. All behavior lives in the Python scripts; 
 
 ## Tests
 
+These live in the kit's own repo and are not copied into adopting repos.
+
 ```sh
 python scripts/new-doc/test_helpers.py
 python scripts/new-doc/test_cli.py
