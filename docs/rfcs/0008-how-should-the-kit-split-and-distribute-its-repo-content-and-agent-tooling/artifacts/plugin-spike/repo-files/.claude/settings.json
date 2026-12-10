@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python spike_hook.py repo", "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}
