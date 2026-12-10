@@ -5,6 +5,7 @@ Non-destructive: downstream edits never get clobbered. Conflicts are written as
 """
 from __future__ import annotations
 
+import difflib
 import shutil
 from pathlib import Path
 
@@ -29,8 +30,26 @@ def _sidecar(target: Path, rel: str, src_full: Path, dry_run: bool) -> None:
     shutil.copyfile(src_full, dest)
 
 
-def run_update(target: Path, *, dry_run: bool = False) -> dict[str, list[str]]:
+def _read(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+
+
+def _record(diffs: dict[str, str] | None, rel: str, dest: Path, new_text: str) -> None:
+    """Store a unified diff of `dest` as it is now against what the kit would write."""
+    if diffs is None:
+        return
+    old = _read(dest)
+    diffs[rel] = "".join(difflib.unified_diff(
+        old.splitlines(keepends=True), new_text.splitlines(keepends=True),
+        fromfile=f"a/{rel}" if dest.exists() else "/dev/null", tofile=f"b/{rel}"))
+
+
+def run_update(target: Path, *, dry_run: bool = False,
+               diffs: dict[str, str] | None = None) -> dict[str, list[str]]:
     """Reconcile `target` against the payload. Returns a report keyed by REPORT_KEYS.
+
+    With `diffs`, fills it with a unified diff per changed path (updated, spliced,
+    added, and conflicts as your file against the kit's). Unchanged paths get none.
 
     Raises FileNotFoundError if `target` has no adoption marker.
     """
@@ -61,6 +80,7 @@ def run_update(target: Path, *, dry_run: bool = False) -> dict[str, list[str]]:
 
         if cls == "kit-tracked":
             if not dest.exists():
+                _record(diffs, rel, dest, _read(full))
                 if not dry_run:
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(full, dest)
@@ -73,16 +93,19 @@ def run_update(target: Path, *, dry_run: bool = False) -> dict[str, list[str]]:
                 tracked[rel] = dest_hash
                 report["unchanged"].append(rel)
             elif dest_hash == tracked.get(rel):   # untouched since last sync
+                _record(diffs, rel, dest, _read(full))
                 if not dry_run:
                     shutil.copyfile(full, dest)
                     tracked[rel] = sha256_file(dest)
                 report["updated"].append(rel)
             else:                                  # downstream edited it
+                _record(diffs, rel, dest, _read(full))
                 _sidecar(target, rel, full, dry_run)
                 report["conflicts"].append(rel)
 
         elif cls == "partial":
             if not dest.exists():
+                _record(diffs, rel, dest, _read(full))
                 if not dry_run:
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(full, dest)
@@ -98,12 +121,14 @@ def run_update(target: Path, *, dry_run: bool = False) -> dict[str, list[str]]:
                 # kit-tracked and markerless; migrate to the partial format if the
                 # file is still untouched (matches the old recorded tracked hash).
                 if src_fb is not None and sha256_file(dest) == marker.get("tracked", {}).get(rel):
+                    _record(diffs, rel, dest, src_text)
                     if not dry_run:
                         shutil.copyfile(full, dest)
                         managed[rel] = block_hash(dest.read_text(encoding="utf-8"))
                         tracked.pop(rel, None)
                     report["updated"].append(rel)
                 else:                              # markers removed/edited → keep theirs
+                    _record(diffs, rel, dest, src_text)
                     _sidecar(target, rel, full, dry_run)
                     report["conflicts"].append(rel)
             elif cur_block == managed.get(rel):
@@ -113,8 +138,11 @@ def run_update(target: Path, *, dry_run: bool = False) -> dict[str, list[str]]:
                     _sidecar(target, rel, full, dry_run)
                     report["conflicts"].append(rel)
                 else:
+                    spliced = splice_block(cur_text, src_fb.inner)
+                    if spliced != cur_text:
+                        _record(diffs, rel, dest, spliced)
                     if not dry_run:
-                        dest.write_text(splice_block(cur_text, src_fb.inner), encoding="utf-8")
+                        dest.write_text(spliced, encoding="utf-8")
                         managed[rel] = block_hash(dest.read_text(encoding="utf-8"))
                     report["spliced"].append(rel)
             elif src_fb is not None and cur_block == block_hash(src_text):
@@ -122,6 +150,7 @@ def run_update(target: Path, *, dry_run: bool = False) -> dict[str, list[str]]:
                 managed[rel] = cur_block
                 report["unchanged"].append(rel)
             else:                                  # block edited downstream
+                _record(diffs, rel, dest, src_text)
                 _sidecar(target, rel, full, dry_run)
                 report["conflicts"].append(rel)
 

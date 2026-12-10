@@ -309,3 +309,88 @@ class UpdateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _age_file(target, rel, text):
+    """Make `rel` look like an older kit's untouched copy: new content, matching recorded hash."""
+    from standards.marker import MARKER_NAME, sha256_file
+    (target / rel).write_text(text, encoding="utf-8")
+    marker_path = target / MARKER_NAME
+    data = json.loads(marker_path.read_text(encoding="utf-8"))
+    data["tracked"][rel] = sha256_file(target / rel)
+    marker_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+class UpdateDiffTests(unittest.TestCase):
+    def test_diff_shows_an_updated_file_without_writing_it(self):
+        from standards.update import run_update
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d)
+            _adopt(target)
+            _age_file(target, "docs/STANDARDS.md", "OLD KIT LINE\n")
+            diffs = {}
+            report = run_update(target, dry_run=True, diffs=diffs)
+            self.assertIn("docs/STANDARDS.md", report["updated"])
+            diff = diffs["docs/STANDARDS.md"]
+            self.assertIn("--- a/docs/STANDARDS.md", diff)
+            self.assertIn("+++ b/docs/STANDARDS.md", diff)
+            self.assertIn("-OLD KIT LINE", diff)
+            self.assertEqual((target / "docs/STANDARDS.md").read_text(encoding="utf-8"),
+                             "OLD KIT LINE\n")
+
+    def test_diff_shows_only_the_managed_block_change_for_a_spliced_file(self):
+        from standards.managed import block_hash
+        from standards.marker import MARKER_NAME
+        from standards.update import run_update
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d)
+            _adopt(target)
+            agents = target / "AGENTS.md"
+            text = agents.read_text(encoding="utf-8").replace(
+                "## Canonical reading order", "## Old reading order", 1)
+            text += "\nLOCAL NOTES STAY\n"
+            agents.write_text(text, encoding="utf-8")
+            marker_path = target / MARKER_NAME
+            data = json.loads(marker_path.read_text(encoding="utf-8"))
+            data["managed"]["AGENTS.md"] = block_hash(text)
+            marker_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+            diffs = {}
+            report = run_update(target, dry_run=True, diffs=diffs)
+            self.assertIn("AGENTS.md", report["spliced"])
+            diff = diffs["AGENTS.md"]
+            self.assertIn("-## Old reading order", diff)
+            self.assertIn("+## Canonical reading order", diff)
+            self.assertNotIn("LOCAL NOTES STAY", "".join(
+                ln for ln in diff.splitlines(keepends=True) if ln[:1] in "+-"))
+
+    def test_diff_shows_an_added_file_against_dev_null(self):
+        from standards.update import run_update
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d)
+            _adopt(target)
+            (target / "docs/STANDARDS.md").unlink()
+            diffs = {}
+            run_update(target, dry_run=True, diffs=diffs)
+            self.assertIn("--- /dev/null", diffs["docs/STANDARDS.md"])
+            self.assertFalse((target / "docs/STANDARDS.md").exists())
+
+    def test_diff_shows_a_conflict_as_your_file_against_the_kit(self):
+        from standards.update import run_update
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d)
+            _adopt(target)
+            (target / "docs/STANDARDS.md").write_text("MY EDIT\n", encoding="utf-8")
+            diffs = {}
+            report = run_update(target, dry_run=True, diffs=diffs)
+            self.assertIn("docs/STANDARDS.md", report["conflicts"])
+            self.assertIn("-MY EDIT", diffs["docs/STANDARDS.md"])
+
+    def test_unchanged_files_have_no_diff(self):
+        from standards.update import run_update
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d)
+            _adopt(target)
+            diffs = {}
+            report = run_update(target, dry_run=True, diffs=diffs)
+            for rel in report["unchanged"]:
+                self.assertNotIn(rel, diffs)

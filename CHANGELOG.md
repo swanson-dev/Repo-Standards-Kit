@@ -24,6 +24,10 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
   rough session.
 - `standards template [name]` lists the kit's templates, or prints one to stdout.
   A copy in the repo's `docs/templates/` takes priority (ADR-0027).
+- `standards update --diff` previews an upgrade: it prints a unified diff of
+  every file the update would change (updated files, spliced managed blocks, new
+  files, and conflicts as your file against the kit's), the kit version change,
+  and the summary, and writes nothing. Run `standards update` to apply.
 
 ### Changed
 - `init`, `adopt` and `update` copy only the ADR, RFC and skill templates (and
