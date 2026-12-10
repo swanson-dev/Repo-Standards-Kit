@@ -18,7 +18,6 @@ from pathlib import Path
 
 # Directories whose entire contents are payload (relative to payload root).
 PAYLOAD_DIRS: tuple[str, ...] = (
-    "docs/templates",
     "scripts/_doc_lib",
     "scripts/new-doc",
     "scripts/changelog",
@@ -35,6 +34,13 @@ PAYLOAD_DIRS: tuple[str, ...] = (
 # Individual payload files (relative to payload root).
 PAYLOAD_FILES: tuple[str, ...] = (
     "docs/STANDARDS.md",
+    # Only the templates the in-repo new-adr/new-rfc/new-skill scripts read. The
+    # rest stay in the package and are served by `standards template <name>`.
+    "docs/templates/README.md",
+    "docs/templates/adr-template.md",
+    "docs/templates/rfc-template.md",
+    "docs/templates/skill-template.md",
+    "docs/templates/skill-prompt-template.md",
     ".github/workflows/repo-standards.yml",
     ".github/copilot-instructions.md",
     ".github/pull_request_template.md",

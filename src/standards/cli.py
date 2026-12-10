@@ -14,6 +14,7 @@ from standards.manifest import AGENTS, hook_file, recorded_agents
 from standards.marker import read_marker
 from standards.payload import payload_root
 from standards.profiles import PROFILES, parse_profiles
+from standards.templates import read_template, template_files
 from standards.update import run_update
 from standards.wizard import detect_agents, run_menu
 
@@ -62,6 +63,7 @@ COMMAND_ROWS = (
     ("check", "Run deterministic standards checks.", "standards doctor --recommend ."),
     ("doctor", "Diagnose adoption health and suggest next commands.", "standards update --dry-run ."),
     ("new-skill", "Scaffold paired Claude/Copilot skill files.", "standards check ."),
+    ("template", "List kit templates, or print one to start a doc.", "standards check ."),
 )
 
 
@@ -92,6 +94,7 @@ def build_parser() -> tuple[argparse.ArgumentParser, dict[str, argparse.Argument
 
   Author:
     New AI skill:          standards new-skill review-docs "Review docs before shipping"
+    Start from a template: standards template incident > support/incidents/2026-01-01-x.md
 
 Use `standards help <command>` for command-specific examples.""",
         **_parser_kwargs(),
@@ -226,6 +229,20 @@ Keeps local files and writes <file>.kit-<version> sidecars on conflicts.""",
     p_new_skill.add_argument("description", help="One-line skill description.")
     p_new_skill.add_argument("target", nargs="?", default=".", help="Target repo (default: .)")
     parsers["new-skill"] = p_new_skill
+
+    p_template = sub.add_parser(
+        "template",
+        help="List kit templates, or print one to stdout.",
+        description="List kit templates, or print one to stdout. A copy in the repo's "
+                    "docs/templates/ takes priority over the kit's.",
+        epilog="""Examples:
+  standards template
+  standards template incident > support/incidents/2026-01-01-db-outage.md""",
+        **_parser_kwargs(),
+    )
+    p_template.add_argument("name", nargs="?", help="Template name (omit to list them).")
+    p_template.add_argument("target", nargs="?", default=".", help="Target repo (default: .)")
+    parsers["template"] = p_template
 
     p_commands = sub.add_parser(
         "commands",
@@ -407,6 +424,19 @@ def main(argv: list[str] | None = None) -> int:
         for line in lines:
             print(line)
         return code
+
+    if args.command == "template":
+        names = template_files()
+        if args.name is None:
+            print("\n".join(names))
+            return 0
+        try:
+            sys.stdout.write(read_template(args.name, Path(args.target)))
+        except KeyError:
+            print(f"error: unknown template {args.name!r}. Templates: " + ", ".join(names),
+                  file=sys.stderr)
+            return 2
+        return 0
 
     if args.command == "new-skill":
         script = payload_root() / "scripts" / "new-doc" / "new-skill.py"

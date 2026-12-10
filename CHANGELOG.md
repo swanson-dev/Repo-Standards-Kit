@@ -22,8 +22,14 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
   `AGENTS.md` to keep the skill check quiet.
 - `AGENTS.md`'s kit section points to `ai/gotchas.md` and suggests a retro after a
   rough session.
+- `standards template [name]` lists the kit's templates, or prints one to stdout.
+  A copy in the repo's `docs/templates/` takes priority (ADR-0027).
 
 ### Changed
+- `init`, `adopt` and `update` copy only the ADR, RFC and skill templates (and
+  the folder README) into `docs/templates/`. The other 22 templates are served by
+  `standards template`. A fresh application adopt now adds 72 files instead of 94.
+  `standards update` reports the dropped copies as removed and leaves them on disk.
 - `init`, `adopt` and `update` no longer copy the kit's own script tests
   (`scripts/**/test_*.py`, 16 files) into adopting repos. `standards update`
   lists them under "removed" and stops tracking them, but leaves the files in

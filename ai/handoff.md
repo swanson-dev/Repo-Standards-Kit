@@ -13,6 +13,11 @@ adopt). Branch `claude/project-thread-xcoo7o` stops copying the kit's 16 script
 tests into adopters (`iter_payload` skips `test_*.py`), cutting a fresh
 `adopt --profile application` from 110 files to 94. Next, the owner chose to
 build RFC-0008's plugin split plus CLI-served templates (target about 30 files).
+Branch `claude/templates-from-cli-1796835584` (stacked on that one) adds
+`standards template` and copies only the ADR/RFC/skill templates (ADR-0027),
+taking a fresh adopt to 72 files. Scripts stay until the plugin ships (owner's
+choice). The plugin is blocked on RFC-0008's three host checks (Copilot cloud
+agent, Codex plugin hooks, double hook runs), which need the owner's machines.
 Earlier state follows.
 
 M10 (retrospectives, RFC-0010) is built on `claude/project-thread-h15to7` as a
