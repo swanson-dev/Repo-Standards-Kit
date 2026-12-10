@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import re
 
-# Comments, fenced blocks (``` or ~~~, closed by the same run), and code spans
+# Comments, fenced blocks (``` or ~~~, closed by the same run, also inside a
+# blockquote), and code spans
 # (opened and closed by backtick runs of the same length), matched leftmost-first.
 # src/standards/init.py keeps a copy (HIDDEN_RE); tests/test_example_hiding.py
 # runs one table of cases against both.
-_FENCE = r"^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*\1[ \t]*$"
+_FENCE = r"^[ \t]*(?:>[ \t]*)*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*(?:>[ \t]*)*\1[ \t]*$"
 _HIDDEN_RE = re.compile(rf"<!--.*?-->|{_FENCE}|(?<!`)(`+)(?!`)[^\n]*?(?<!`)\2(?!`)",
                         re.DOTALL | re.MULTILINE)
 

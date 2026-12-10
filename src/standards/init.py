@@ -31,7 +31,7 @@ ADOPT_REPORT_KEYS = ("added", "unchanged", "spliced", "conflicts", "scaffolded")
 CHECKLIST = "docs/STANDARDS-CHECKLIST.md"
 PROFILE_LINE_RE = re.compile(r"\*\*Profile:\*\*[^\n]*")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-_FENCE = r"^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*\1[ \t]*$"
+_FENCE = r"^[ \t]*(?:>[ \t]*)*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*(?:>[ \t]*)*\1[ \t]*$"
 # Examples that are never edited: comments, fenced blocks, and inline code. A code
 # span opens and closes with backtick runs of the same length, so ``**Profile:** x``
 # is one span, not two empty ones.
