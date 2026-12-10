@@ -8,8 +8,11 @@ import re
 # (opened and closed by backtick runs of the same length), matched leftmost-first.
 # src/standards/init.py keeps a copy (HIDDEN_RE); tests/test_example_hiding.py
 # runs one table of cases against both.
-_FENCE = (r"^[ \t]*(?:(?:>|[-*+]|\d{1,9}[.)])[ \t]*)*(?P<fence>(?P<fch>[`~])(?P=fch){2,})[^\n]*\n.*?"
-          r"^[ \t]*(?:(?:>|[-*+]|\d{1,9}[.)])[ \t]*)*(?P=fence)(?P=fch)*[ \t]*$")
+# The closer must sit in the opener's blockquote (same `>` prefix); a list marker
+# may only open a fence, since the item's closer is just indented.
+_FENCE = (r"^[ \t]*(?P<quote>(?:>[ \t]*)*)(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?"
+          r"(?P<fence>(?P<fch>[`~])(?P=fch){2,})[^\n]*\n.*?"
+          r"^[ \t]*(?P=quote)(?P=fence)(?P=fch)*[ \t]*$")
 _HIDDEN_RE = re.compile(rf"<!--.*?-->|{_FENCE}|(?<!`)(?P<tick>`+)(?!`)[^\n]*?(?<!`)(?P=tick)(?!`)",
                         re.DOTALL | re.MULTILINE)
 

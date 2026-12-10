@@ -30,6 +30,8 @@ CASES = {
     "closing fence longer than the opener": "```md\nSECRET\n````\nVISIBLE\n",
     "fence opened on a list item": "- ```md\n  SECRET\n  ```\nVISIBLE\n",
     "fence opened on a numbered item": "1. ```md\n   SECRET\n   ```\nVISIBLE\n",
+    "list-item fence inside a plain fence": "```\n- ```\nSECRET\n```\nVISIBLE\n",
+    "blockquoted fence inside a plain fence": "```\n> ```\nSECRET\n```\nVISIBLE\n",
     "tilde close doesn't end a backtick fence": "```\n~~~\nSECRET\n```\nVISIBLE\n",
     "inline code": "see `SECRET` and VISIBLE\n",
     "doubled backticks holding one": "see ``a ` SECRET`` and VISIBLE\n",
